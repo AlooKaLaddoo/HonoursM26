@@ -394,16 +394,16 @@ The similarity between two observations $p$ and $q$ of the same network quantity
 \end{equation}
 By construction, $J_{pq}(i) \in [0, 1]$, with $J_{pq}(i) = 1$ when the two observations take identical non-zero values at element $i$. 
 %
-Unlike set-based overlap, the \textit{weighted index} compares magnitudes; for binary quantities, $x(i) \in \{0, 1\}$, it reduces to the classical Jaccard overlap of a single element.  Equation~\eqref{eq:JI} is undefined when both values are zero, as for an edge absent from both binary networks or an element with zero centrality in both observations; such cases were assigned $J_{pq}(i) = 0$. 
+Unlike set-based overlap, the \textit{weighted index} compares magnitudes; for binary quantities, $x(i) \in \{0, 1\}$, it reduces to the classical Jaccard overlap of a single element.  Equation~\eqref{eq:JI} is undefined when both values are zero, as for an edge absent from both binary networks or an element with zero centrality in both observations; such cases were treated as undefined and excluded from all subsequent averages, since an element absent from both observations provides no information on their similarity.
 %
-Consequently, for \textit{binary adjacency} $J_{pq}(i) = 1$ only when the edge is present in both observations.
+Consequently, for \textit{binary adjacency} $J_{pq}(i) = 1$ when the edge is present in both observations and $J_{pq}(i) = 0$ when it is present in only one, whereas joint absences do not contribute, as in the classical Jaccard index.
 
-In the present study, $p$ and $q$ denote recordings of subjects $a$ and $b$, either from the same session ($a \neq b$) or from different sessions (including $a = b$). Equation~\eqref{eq:JI} was evaluated separately in each epoch $k$, pairing the $k$th chronological epoch of one recording with the $k$th chronological epoch of the other, yielding $J^{k}_{ab}(i)$. The subject-pair similarity was obtained by averaging over epochs,
+In the present study, $p$ and $q$ denote recordings of subjects $a$ and $b$, either from the same session ($a \neq b$) or from different sessions (including $a = b$). Equation~\eqref{eq:JI} was evaluated separately in each epoch $k$, pairing the $k$th chronological epoch of one recording with the $k$th chronological epoch of the other, yielding $J^{k}_{ab}(i)$. The subject-pair similarity was obtained by averaging over the set $\mathcal{K}_{ab}(i)$ of epochs in which $J^{k}_{ab}(i)$ is defined,
 \begin{equation}
-    J_{ab}(i) = \frac{1}{K} \sum_{k=1}^{K} J^{k}_{ab}(i)
+    J_{ab}(i) = \frac{1}{|\mathcal{K}_{ab}(i)|} \sum_{k \in \mathcal{K}_{ab}(i)} J^{k}_{ab}(i)
 \label{eq:avgJI}
 \end{equation}
-For each network quantity and representation, this procedure yielded, in each session, a $171 \times 19$ (node) or $171 \times 171$ (edge) similarity matrix, and, between sessions, a $361 \times 19$ (node) or $361 \times 171$ (edge) similarity matrix covering all $19 \times 19$ combinations of \texttt{ses-1} of subject $a$ with \texttt{ses-2} of subject $b$.
+If $J^{k}_{ab}(i)$ was undefined in all $K$ epochs, $J_{ab}(i)$ was left undefined and excluded from averages across subject pairs. For each network quantity and representation, this procedure yielded, in each session, a $171 \times 19$ (node) or $171 \times 171$ (edge) similarity matrix, and, between sessions, a $361 \times 19$ (node) or $361 \times 171$ (edge) similarity matrix covering all $19 \times 19$ combinations of \texttt{ses-1} of subject $a$ with \texttt{ses-2} of subject $b$.
 
 
 
