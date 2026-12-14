@@ -234,7 +234,7 @@ xx
 
 \subsection*{Dataset}
 \label{subsec:dataset}
-We analyze a publicly available normative longitudinal EEG dataset\textsuperscript{\cite{Harmony2024normative}} of healthy term-born infants acquired at the Instituto de Neurobiolog\'ia, Universidad Nacional Aut\'onomade M\'exico (UNAM), and released on OpenNeuro\textsuperscript{\cite{ds004577:1.0.1}}. The cohort comprises $103$ infants ($41$ female, $62$ male) recorded between $15$ days and $12.5$ months of age, who contributed $130$ sessions across up to four longitudinal visits.
+We analyze a publicly available normative longitudinal EEG dataset\textsuperscript{\cite{Harmony2024normative}} of healthy term-born infants acquired at the Instituto de Neurobiolog\'ia, Universidad Nacional Aut\'onomade M\'exico (UNAM), and released on OpenNeuro\textsuperscript{\cite{ds004577:1.0.1}}. The cohort comprises $103$ infants ($41$ female, $62$ male) recorded between $8$ days and $12.56$ months of age, who contributed $130$ sessions across up to four longitudinal visits.
 %
 Infants met the following inclusion criteria: normal delivery; birth weight of $2,500-3,900$~g; Apgar scores of $\geq 8$ at $1$~min and $\geq 9$ at $5$~min; no pre- or perinatal risk factors for central nervous system injury; normal physical, neurological and paediatric examinations; and normal psychomotor development on the Bayley Scales of Infant Development II \textsuperscript{\cite{Otero2011QEEG}}.
 
@@ -364,21 +364,21 @@ with $(q, x) \in \left\{1, \dots, V \right\}$, $m_{qx}$ represents the shortest 
 For edges, closeness centrality can be defined by considering the extent to which an edge facilitates the shortest paths across the network. This is formulated as\textsuperscript{\cite{Broehl2019centrality}}:
 \begin{equation}
 \begin{aligned}
-\CCE(q) = \frac{E-1}{\sum_x (d_{xa} + d_{xb})}.
+\CCE(q) = \frac{(E-1)(V-1)}{\sum_x (d_{xa} + d_{xb})}.
 \label{eq:CCE1}
 \end{aligned}
 \end{equation}
-where $d_{xa}$ and $d_{xb}$ are the shortest path distances from node $x$ to the target nodes $a$ and $b$ through edge $q$, respectively, and $E$ is the total number of edges. %Equivalently, it can be expressed as:
+where $d_{xa}$ and $d_{xb}$ are the shortest path distances from node $x$ to the end nodes $a$ and $b$ of edge $q$, respectively, $E$ is the total number of edges and $V$ is the total number of nodes. %Equivalently, it can be expressed as:
 
 Constituents with high closeness centrality are positioned to rapidly integrate and disseminate neural information, reflecting a central role in global coordination and accessibility across functional sub-networks. 
 
 \textbf{\textit{Betweenness centrality}} considers the frequency of shortest paths traversing a given constituent thereby assessing the extent to which a node or edge acts as a bridge in shortest paths between other network constituents. 
 Formally, vertex/edge betweenness centrality (of vertex/edge $q$) can be defined as\textsuperscript{\cite{Freeman1977set, Brandes2001faster, Girvan2002community, Broehl2019centrality}}
 \begin{equation}
-\CBVE(q)=\frac{2}{A} \sum_{x\neq y} \frac{m_{xy}(q)}{M_{xy}}. 
+\CBVE(q)=\frac{2}{A} \sum_{x<y} \frac{m_{xy}(q)}{M_{xy}}.
 \label{eq:CBVE}
 \end{equation}
-where $q \in \left\{1, \ldots, V \right\}$ (for vertices), resp. $q \in \left\{1, \ldots, E \right\}$ (for edges), with $(x,y) \in \{1, \dots, V\}$), $m_{xy}(k)$ denotes the number of shortest paths between vertices $x$ and $y$ that pass through $k$, and $M_{xy}$ represents the total number of shortest paths between $x$ and $y$. The normalization factor is given by $A = (V-1)(V-2)$ in case of vertices and $A = V(V-1)$ for edge betweenness.
+where $q \in \left\{1, \ldots, V \right\}$ (for vertices), resp. $q \in \left\{1, \ldots, E \right\}$ (for edges), the sum runs over all unordered pairs of vertices $x, y \in \{1, \dots, V\}$ (with $x, y \neq q$ for vertices), $m_{xy}(q)$ denotes the number of shortest paths between vertices $x$ and $y$ that pass through $q$, and $M_{xy}$ represents the total number of shortest paths between $x$ and $y$. The normalization factor is given by $A = (V-1)(V-2)$ in case of vertices and $A = V(V-1)$ for edge betweenness.
 In general, a high (low) centrality value indicates a high (low) importance of a constituent within a network. 
 
 A high betweenness centrality value indicates that a node or edge plays a crucial role in controlling the flow of information, thereby serving as a potential bottleneck or a key relay point for signal transmission between distinct brain regions.
