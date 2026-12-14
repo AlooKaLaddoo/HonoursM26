@@ -1,0 +1,417 @@
+% science_template.tex
+% See accompanying readme.txt for copyright statement, change log etc.
+
+% Any modification of this template, including writing a paper using it,
+% MUST rename the file /i.e. use a different file name.
+
+%%%%%%%%%%%%%%%% START OF PREAMBLE %%%%%%%%%%%%%%%
+
+% Basic setup. Authors shouldn't need to adjust these commands.
+% It's annoying, but please do NOT strip these into a separate file.
+% They need to be included in this .tex for our production software to work.
+
+
+\documentclass[12pt]{article}   % Use the basic LaTeX article class, 12pt text
+\usepackage{newtxtext,newtxmath}    % Science uses Times font. If you don't have this installed (most LaTeX installations will be fine) or prefer the old Computer Modern fonts, comment out the following line
+%\usepackage{mathptmx}
+%\usepackage{txfonts}   %Depending on your LaTeX fonts installation, you might get better results with one or both of mathptmx, txfonts
+\usepackage{xspace}
+\usepackage{comment}
+\usepackage{enumitem}
+\usepackage{float}  % Allow force positioning of floats right accordingly as the position in code
+\usepackage[letterpaper,margin=1in]{geometry}   % Use US letter sized paper with 1 inch margins
+\linespread{1.0} % % Double line spacing, including in captions. For some reason double spacing is 1.5, not 2.0!
+\frenchspacing  % One space after each sentence
+\renewenvironment{abstract}
+	{\quotation}
+	{\endquotation}    % Abstract formatting and spacing - no heading
+\date{}     % No date in the title section
+\renewcommand\refname{References and Notes}     % Reference section heading
+\makeatletter
+\renewcommand{\fnum@figure}{\textbf{Figure \thefigure}}
+\renewcommand{\fnum@table}{\textbf{Table \thetable}}
+\makeatother    % Figure and Table labels in bold
+\usepackage{natbib}   
+\setcitestyle{numbers,super,comma}
+\usepackage{url}    % Provides the \url command, and fixes a crash if URLs or DOIs contain underscores
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue,
+    anchorcolor=blue
+}
+\usepackage{ulem}
+\usepackage{enumitem}
+\usepackage{svg}
+\usepackage{upgreek}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{graphicx}
+
+
+%%%%%%%%%%%% CUSTOM COMMANDS AND PACKAGES %%%%%%%%%%%%
+
+% Authors can define simple custom commands e.g. as shortcuts to save on typing
+% Use \newcommand (not \def) to avoid overwriting existing commands.
+% Keep them as simple as possible and note the warning in the text below.
+
+
+% Please DO NOT import additional external packages or .sty files.
+% Those are unlikely to work with our conversion software and will cause problems later.
+% Don't add any more \usepackage{} commands.
+
+\DeclareMathAlphabet{\pazocal}{OMS}{zplm}{m}{n}
+
+\newcommand {\ER}{Erd\H{o}s-R\'{e}nyi\xspace}
+\newcommand{\iu}{{i\mkern1mu}}
+\newcommand{\mcc}[1]{\mathcal{#1}}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\norm}[1]{\left\| #1 \right\|}
+\newcommand{\kl}[1]{\left( #1 \right)}
+\newcommand{\klg}[1]{\left\{ #1 \right\}}
+\newcommand{\kle}[1]{\left[ #1 \right]}
+\newcommand{\klesm}[1]{\Bigl[ #1 \Bigr]}  
+\newcommand{\klgsm}[1]{\Bigl\{ #1 \Bigr\}}
+\newcommand{\klsm}[1]{\Bigl( #1 \Bigr)}
+\newcommand{\kls}[1]{\left \langle #1 \right \rangle}
+
+\newcommand{\defi}{\mathrel{\mathop:}=}
+\newcommand{\ifed}{=\mathrel{\mathop:}}
+
+\newcommand{\upomicron}{\mathrm{o}} %In Greek, omicron (ο) and the Latin "o" are visually indistinguishable, so LaTeX doesn't provide a separate \upomicron command in the upgreek package.
+
+\newcommand {\bfI} {\ensuremath{\boldsymbol{I}}\xspace}
+\newcommand {\bfR} {\ensuremath{\boldsymbol{R}}\xspace}
+\newcommand {\bfW} {\ensuremath{\boldsymbol{W}}\xspace}
+\newcommand {\bfWn} {\ensuremath{\boldsymbol{W^{\rm N}}}\xspace}
+\newcommand {\bfBe} {\ensuremath{\boldsymbol{B^{\epsilon}}}\xspace}
+\newcommand {\thresh} {\ensuremath{\Theta}\xspace}
+
+
+\newcommand {\CE}{\ensuremath{\pazocal{C}^{\mathrm{E}}}\xspace}
+\newcommand {\CC}{\ensuremath{\pazocal{C}^{\mathrm{C}}}\xspace}
+\newcommand {\CB}{\ensuremath{\pazocal{C}^{\mathrm{B}}}\xspace}
+\newcommand {\CS}{\ensuremath{\pazocal{C}^{\mathrm{S}}}\xspace}
+\newcommand {\CN}{\ensuremath{\pazocal{C}^{\mathrm{N}}}\xspace}
+
+\newcommand {\CEV}{\ensuremath{\pazocal{C}^{\mathrm{E}}_{\mathrm{v}}}\xspace}
+\newcommand {\CEE}{\ensuremath{\pazocal{C}^{\mathrm{E}}_{\mathrm{e}}}\xspace}
+\newcommand {\CEVE}{\ensuremath{\pazocal{C}^{\mathrm{E}}_{\mathrm{v,e}}}\xspace}
+\newcommand {\CBV}{\ensuremath{\pazocal{C}^{\mathrm{B}}_{\mathrm{v}}}\xspace}
+\newcommand {\CBE}{\ensuremath{\pazocal{C}^{\mathrm{B}}_{\mathrm{e}}}\xspace}
+\newcommand {\CBVE}{\ensuremath{\pazocal{C}^{\mathrm{B}}_{\mathrm{v,e}}}\xspace}
+\newcommand {\CNV}{\ensuremath{\pazocal{C}^{\mathrm{N}}_{\mathrm{v}}}\xspace}
+\newcommand {\CNE}{\ensuremath{\pazocal{C}^{\mathrm{N}}_{\mathrm{e}}}\xspace}
+\newcommand {\CSV}{\ensuremath{\pazocal{C}^{\mathrm{S}}_{\mathrm{v}}}\xspace}
+\newcommand {\CDV}{\ensuremath{\pazocal{C}^{\mathrm{D}}_{\mathrm{v}}}\xspace}
+\newcommand {\CSE}{\ensuremath{\pazocal{C}^{\mathrm{S}}_{\mathrm{e}}}\xspace}
+\newcommand {\CCV}{\ensuremath{\pazocal{C}^{\mathrm{C}}_{\mathrm{v}}}\xspace}
+\newcommand {\CDE}{\ensuremath{\pazocal{C}^{\mathrm{D}}_{\mathrm{e}}}\xspace}
+\newcommand {\CCE}{\ensuremath{\pazocal{C}^{\mathrm{C}}_{\mathrm{e}}}\xspace}
+\newcommand {\CCVE}{\ensuremath{\pazocal{C}^{\mathrm{C}}_{\mathrm{v/e}}}\xspace}
+
+% Placeholders for items to be confirmed by the author of the analysis code
+\newcommand{\tbc}[1]{\textbf{\textcolor{red}{[TO CONFIRM: #1]}}}
+\newcommand{\tbi}[1]{\textbf{\textcolor{red}{[TO INSERT: #1]}}}
+
+\newcommand{\abcom}[1]{{\color{blue} #1}}
+\newcommand{\amcom}[1]{{\color{orange} #1}}
+\newcommand{\scom}[1]{{\color{purple} #1}}
+\newcommand{\ccom}[1]{{\color{red} #1}}
+%%%%%%%%%%%%%%%% TITLE AND AUTHORS %%%%%%%%%%%%%%%%
+
+% Title of the paper.
+% Keep it short and understandable by any reader of Science.
+% Avoid acronyms or jargon. Use sentence case.
+\def\scititle{
+	xxx
+}
+% Store the title in a variable for reuse in the supplement (otherwise \maketitle deletes it)
+\title{\bfseries \boldmath \scititle}
+
+% Author and institution list.
+% Institution numbers etc. should be hard-coded, do *not* use the \footnote command.
+\author{
+	% You can write out first names or use initials - either way is acceptable, but be consistent
+	xx$^{1}$,
+	xx$^{2,3}$,
+    xx$^{2,3,4}$,
+	xx$^{1,5 \ast}$\and
+	% Additional lines of authors should be inserted using the \and command (not \\)
+	% Institution list, in a slightly smaller font
+	\small$^{1}$ Centre for Computational Natural Sciences and Bioinformatics, International Institute of \and \small Information Technology, Gachibowli, Hyderabad-500032, India. \and
+	\small$^{2}$xxx.\and
+	\small$^{3}$xx.\and
+	\small$^{4}$xx.\and
+   \small$^{5}$ xx.  \and
+	% Identify at least one corresponding author, with contact email address
+	\small$^\ast$Corresponding author. Email: chittaranjan.hens@iiit.ac.in%\and
+	%% Joint contributions can be indicated like this
+	%\small$^\dagger$These authors contributed equally to this work.
+}
+
+\begin{document} 
+
+% Insert the title and author list
+\maketitle
+
+%% PRX BIo/PLos Comp/Science Adv/ Comm Physics/ Elife/Sc. Report/ Nat Comm
+%%%%%%%%%%%%%%%%% ABSTRACT %%%%%%%%%%%%%%%%%%%%%
+% Abstract, in bold
+% There are strict length limits, and not all formats have abstracts.
+% Consult the journal instructions to authors for details.
+% Do not cite any references in the abstract.
+\begin{abstract}
+
+xx
+\end{abstract}
+
+
+%\section*{Teaser}
+%
+
+
+%%%%%%%%%%%%%%%%% INTRODUCTION %%%%%%%%%%%%%%%%%%%%%
+\section*{Introduction}
+The first postnatal year is the most dynamic period of human functional brain development. Within months, large-scale functional networks emerge and reorganize, the strength and spatial extent of cortical coupling change, and the spectral composition of the electroencephalogram (EEG) shifts with age\textsuperscript{\cite{Harmony2024normative, Bayard2022EEG, Xie2018development, Zhang2019resting}}. Network neuroscience provides a natural framework for describing these changes: representing recording sites as vertices and their functional interactions as edges, graph-theoretical measures quantify how individual network constituents are embedded in, and mediate communication across the developing brain network.
+
+A central but unresolved question is which features of this developing organization are common to all infants and which are specific to the individual. In adults, functional connectivity profiles are sufficiently distinctive and stable to identify individuals within a group, a property termed the \textit{connectome fingerprint}\textsuperscript{\cite{Finn2015functional}}, identifiability can be quantified as the excess of within-subject over between-subject similarity\textsuperscript{\cite{Amico2018quest}}. Densely sampled individuals further show that functional networks are dominated by organization shared across the population and by stable individual features, with comparatively modest contributions from task state and day-to-day variation\textsuperscript{\cite{Gratton2018functional}}. Individual specificity is not confined to haemodynamic signals. Magnetoencephalographic connectomes and power spectra differentiate individuals from recordings as short as $30$~s and across weeks\textsuperscript{\cite{daSilvaCastanheira2021brief}}, with identifiability depending on the coupling measure, the frequency band\textsuperscript{\cite{Sareen2021exploring}} and the brain state\textsuperscript{\cite{Colenbier2023task}}. During sleep, the topography of non-rapid-eye-movement (NREM) EEG power behaves as an individual trait that persists across nights and experimental perturbations of sleep\textsuperscript{\cite{Finelli2001individual, Gennaro2005electroencephalographic}}, and long-term EEG reveals a core of functional connections that persists across sleep and wakefulness\textsuperscript{\cite{Chu2012emergence}}.
+
+Whether comparable individual signatures exist in infancy remains contested. Functional magnetic resonance imaging (fMRI) studies report infant connectome fingerprints that persist over months\textsuperscript{\cite{Hu2021existence, Yuan2026unique}} and successful identification of individuals aged $8-26$ months\textsuperscript{\cite{Kardan2022resting}}, whereas a longitudinal study spanning the first year found only moderate within-session and non-significant between-session identification, consistent with the extensive reorganization of this period\textsuperscript{\cite{Dufford2021instability}}. Electrophysiological evidence is sparser. In awake $10$-month-olds, global EEG connectivity and network characteristics are reliable over one week, whereas local characteristics are considerably less so\textsuperscript{\cite{Velde2019test, Haartsen2020using}}. To our knowledge, the individual identifiability of infant EEG networks has not been examined. Behavioural state is, moreover, a major source of variability in early recordings: infant functional networks reorganize between sleep states\textsuperscript{\cite{Tokariev2019large, Shiraki2024sleep}}, and studies of early EEG connectivity differ widely in how state is controlled\textsuperscript{\cite{Li2025alterations}}.
+
+A second limitation concerns the level at which similarity is assessed. Fingerprinting studies compare connectivity values, which describe pairwise coupling but not the role that a vertex or a connection plays within the network; individual connections are, in addition, far less reliable than whole-network patterns\textsuperscript{\cite{Pannunzi2017resting}}. Centrality measures characterize such roles, namely how strongly a constituent is coupled, how central its neighbours are, and how it lies on the shortest communication routes, and these concepts have recently been extended from vertices to edges within a common framework\textsuperscript{\cite{Broehl2019centrality, Broehl2022straightforward}}. Whether infants share the network roles of their vertices and connections, or whether these roles are individually specific, is unknown. Addressing this question requires a similarity measure that compares the magnitudes, and not only the presence, of centrality values element by element.
+
+Here we address these questions using longitudinal scalp EEG recorded during NREM stage~II sleep, which places all infants in a common physiological state\textsuperscript{\cite{Harmony2024normative}}. In $20$ healthy term-born infants recorded at a median age of $3.0$~months and again after a median interval of $3.3$~months \tbc{all 20 infants retained at ses-2}, we construct weighted and binary functional networks and attribute each vertex and edge with strength-, eigenvector- and path-based (closeness and betweenness) centralities within a unified framework. We quantify similarity with the weighted Jaccard index, applied element-wise, along two complementary axes: between infants within a session, which measures the extent to which network organization is shared across the population, and within infants between sessions, which measures the extent to which it constitutes an individual signature. Combining both axes in an identifiability framework separates universal from individual features of infant network organization and locates them in anatomical space.
+
+\tbi{summary of the principal findings}
+
+
+%%%%%%%%%%%%%%%%% RESULTS %%%%%%%%%%%%%%%%%%%%%
+\section*{Results}
+\subsection*{xx}
+xx
+
+%%%%%% fig.1 %%%%%%%
+\begin{figure}[!h]
+    \centering
+ %   \includegraphics[width=16.5cm, height=8.2cm]{frog.jpg}
+    \caption{\textbf{xx}
+    \textbf{(a)} xx. 
+    %
+    \textbf{(b)} xx.
+    %
+    \textbf{(c)} xx. 
+    }
+    \label{fig:IF}
+\end{figure}
+
+
+
+
+%%%%%%%%%%%%%%%% DISCUSSION %%%%%%%%%%%%%%%%%%%%%
+\section*{Discussion}
+
+
+\section*{Acknowledgments}
+\paragraph*{Funding:}
+xx
+
+\section*{Author contributions:}
+xx
+
+\section*{Competing interests:}
+There are no competing interests to declare.
+
+\section*{Data availability:}
+xx
+
+\section*{Code availability:}
+xx
+%%%%%%%%%%%%% MATERIALS and METHODS %%%%%%%%%%%%%%
+\section*{Methods}
+
+\subsection*{Dataset}
+\label{subsec:dataset}
+We analyze a publicly available normative longitudinal EEG dataset\textsuperscript{\cite{Harmony2024normative}} of healthy term-born infants acquired at the Instituto de Neurobiolog\'ia, Universidad Nacional Aut\'onomade M\'exico (UNAM), and released on OpenNeuro\textsuperscript{\cite{ds004577:1.0.1}}. The cohort comprises $103$ infants ($41$ female, $62$ male) recorded between $15$ days and $12.5$ months of age, who contributed $130$ sessions across up to four longitudinal visits.
+%
+Infants met the following inclusion criteria: normal delivery; birth weight of $2,500-3,900$~g; Apgar scores of $\geq 8$ at $1$~min and $\geq 9$ at $5$~min; no pre- or perinatal risk factors for central nervous system injury; normal physical, neurological and paediatric examinations; and normal psychomotor development on the Bayley Scales of Infant Development II \textsuperscript{\cite{Otero2011QEEG}}.
+
+\subsection*{Data acquisition and processing}
+\label{subsec:dataacqui}
+EEG was recorded during spontaneous non-rapid-eye-movement stage~II (N2) sleep in a dimly lit, sound-attenuated room while infants rested on their mother's lap\textsuperscript{\cite{Harmony2024normative}}. Nineteen surface electrodes were mounted on a polyester cap according to the international $10-20$ system (Fp1, Fp2, F7, F3, Fz, F4, F8, T3, C3, Cz, C4, T4, T5, P3, Pz, P4, T6, O1, and O2) and referenced to linked earlobes, with impedances kept at or below $5$~k$\Omega$.
+
+Signals were acquired with a Medicid~3E digital electroencephalograph (Neuronic) at a gain of $10,000$, with a hardware band-pass of $0.3-30$~Hz, a $60$~Hz line-noise filter and a sampling rate of $200$~Hz. Recordings were planned to last $30$~min but were frequently curtailed by awakening or artefacts, yielding a median duration of approximately $8$~min. Two clinical neurophysiologists visually confirmed the sleep stage and annotated artefact-free epochs of $2.56$~s ($512$ samples), which are distributed with the dataset as BIDS derivatives.
+
+\subsection*{Participant and epoch selection}
+\label{subsec:selection}
+Of the $103$ infants in the dataset, $81$ contributed a single session and $22$ contributed two or more longitudinal sessions. Because the wider project concerns developmental and between-session comparisons, the analysis was restricted to these $22$ infants. Two were excluded for insufficient artefact-free data in the first session (\texttt{ses-1}; 1 and 8 annotated epochs, respectively), yielding a final sample of $N = 20$ infants ($13$ male, $7$ female), each with at least $12$ annotated epochs at \texttt{ses-1} (range $12-35$). The present analysis used \texttt{ses-1} of each infant. Age at \texttt{ses-1} ranged from $83.1$ to $196.8$ days ($2.73-6.47$ months; median $92.0$ days; mean $\pm$ s.d. $106.6 \pm 32.0$ days), with $16$ of the $20$ infants aged between $83$ and $107$ days. Age at acquisition was obtained from the BIDS \texttt{*\_scans.tsv} files and sex from \texttt{participants.tsv}.\tbc{cross-check all the values here}
+
+For each infant, the first $K = 12$ annotated epochs in chronological order were analysed and indexed $k = 1, \dots, K$. These are the epochs labelled as artefact-free in the expert annotation files (label \texttt{eyes\_closed} in \texttt{*\_task-EEG\_annotations.tsv}). All $N(N-1)/2 = 190$ unordered subject pairs $(a, b)$ were considered, and each pair was characterised by its absolute age difference $\Delta_{ab} = |\mathrm{age}_a - \mathrm{age}_b|$, expressed in days.
+
+\subsection*{Signal pre-processing}
+\label{subsec:signalpreprop}
+Recordings were imported with MNE- Python\textsuperscript{\cite{Gramfort2013MEG}} and analysed with the original linked-earlobe reference \tbc{any re-referencing applied?}. Broadband analyses used the signals as distributed, without additional software filtering; their pass-band is therefore that of the acquisition system, reported as $0.3-30$~Hz by\textsuperscript{\cite{Harmony2024normative}} and as $0.5-30$~Hz in the BIDS channel metadata \tbc{reconcile the 0.3~Hz (data descriptor) and 0.5~Hz (\texttt{channels.tsv}) of low cut-off}.
+
+For frequency-resolved analyses, the continuous recordings were band-pass filtered into the delta ($0.5-4$~Hz), theta ($4-8$~Hz), alpha ($8-13$~Hz) and beta ($12-30$~Hz) bands \tbc{check the ranges as per your code} using \tbi{ as per your code, write down the method filter you used}. Filtering preceded epoch extraction \tbc{confirm this}, which avoids the edge transients that arise when short epochs are filtered independently. Frequency-resolved analyses were restricted to weighted connectivity and its edge-wise similarity; centrality measures and binary networks were derived from broadband signals only \tbc{confirmm this as well}.
+
+\subsection*{Functional connectivity}
+\label{subsec:connectivity}
+For subject $a$ and epoch $k$, functional connectivity between channels $i$ and $j$ was quantified as the absolute zero-lag Pearson correlation between their time series $x_i(t)$ and $x_j(t)$; $t = 1, \dots, T$ with $T = 512$ samples:
+\begin{equation}
+    W^{a,k}_{ij} = 
+    \left|
+    \frac{\sum_{t=1}^{T} \left[x_i(t)-\bar{x}_i\right] \left[x_j(t)-\bar{x}_j\right]}{\sqrt{\sum_{t=1}^{T} \left[x_i(t)-\bar{x}_i\right]^2 \, {\sum_{t=1}^{T}\left[x_j(t)-\bar{x}_j\right]^2}}}
+    \right|
+\label{eq:corr}
+\end{equation}
+For each subject, epoch and frequency band, this yields a symmetric $19 \times 19$ matrix $\mathbf{W}$ with zero diagonal and $M = 171$ unique off-diagonal entries. Taking the absolute value treats positive and negative coupling of equal magnitude as equivalent.
+
+\subsection*{Construction of time-evolving functional brain networks}
+\label{subsec:constructTEFN}
+Each connectivity matrix defined an undirected graph $G = (V, E)$ on $|V| = 19$ nodes, corresponding to the electrodes, under two representations.
+%
+\textit{Weighted networks} were fully connected, with edge weights $W_{ij} \in [0, 1]$. 
+%
+\textit{Binary networks} were obtained by connectivity-preserving \tbi{try to come with a simpler term(wlog) for 'connectivity-preserving'} adaptive thresholding. The threshold $\tau$ was decreased from 1 in steps of $\Delta\tau = 0.05$ \tbc{cross-check $\Delta\tau$}, with
+\begin{equation}
+    A_{ij}(\tau) = 
+    \begin{cases}
+     1, & W_{ij} \geq \tau \\
+     0, & \text{otherwise}
+    \end{cases}
+\end{equation}
+until the giant connected component (GCC) of $\mathbf{A}(\tau)$ recruited all $19$ nodes. The selected threshold $\tau_c$ is therefore the largest value on this grid for which the graph is connected. It was determined independently for each subject and epoch, so that network density varied across subjects and epochs \tbc{observed range of $\tau_c$ and edge density}.
+
+\subsection*{Unified centrality framework for vertices and edges}
+\label{subsec:cent-metrics}
+Let the functional brain network be represented as a weighted, undirected, and connected graph $\mathcal{G}=(\mathcal{V}, \mathcal{E}, \mathcal{W})$, where:
+
+\begin{enumerate}[label=\alph*.]  
+    \item $\mathcal{V}$ is the set of vertices representing the electrode contacts, with $V = |\mathcal{V}|$ denoting the number of vertices. 
+    \item $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{V}$ is the set of edges, where each edge $(i, j)$ represents a functional connection between vertices $i$ and $j$. $E = |\mathcal{E}|$ denotes the number of edges. 
+    \item $\mathcal{W} = \{w_{ij} \mid (i, j) \in \mathcal{E}\}$,
+    \text{where} $w_{ij} = |w(x_i, x_j)|$ is the set of edge weights, i.e., the functional interaction strength estimated with the Pearson correlation coefficient between signals at vertices $i$ and $j$ (see Sec.~\ref{subsec:constructTEFN}) .
+\end{enumerate}
+
+The graph is fully connected, ensuring that each pair of vertices is linked by an edge, while multiple edges and self-loops are not considered, i.e.
+\begin{align}
+    &(i,j) \in \mathcal{E} \rightarrow (j,i) \in \mathcal{E} 
+    \quad \text{and} \quad
+    (i,i) \notin \mathcal{E} \quad \text{and} \nonumber\\
+    &\forall i \neq j \rightarrow ((i,j) \in \mathcal{E} \quad \text{and} \quad \exists! k \neq i, l \neq j \quad \text{such that} \quad (k,l) = (i,j) \in \mathcal{E})\nonumber\\
+    %\forall i \neq j \rightarrow \exists! (i,j) \in \mathcal{E} 
+    &\forall i,j \in \mathcal{V}.
+\end{align}
+
+ 
+The shortest path $d_{ij}$ between nodes $i$ and $j$ is computed as the path for which the sum of the inverse weights of edges along this is minimal:
+\begin{align}
+    d_{ij} = \min\limits_{\text{paths}\, P} \sum\limits_{(u,v) \in P} \frac{1} {w_{uv}}.
+\end{align}
+This formulation ensures that stronger functional interactions (higher $w_{uv}$) correspond to shorter effective functional distances. 
+
+
+\subsubsection*{Strength-based centrality concepts} 
+%
+Strength- and eigenvector-based metrics offer a weighted integration perspective, assessing influence through the magnitude and network-wide support of a constituent’s connections.
+
+\textbf{\textit{Strength centrality}} (or just strength $s$) of vertex $q$ in a weighted network is defined as:
+\begin{equation}    
+\CSV(q)=s(q)=\sum_x w_{qx}.
+\label{eq:CSV}
+\end{equation}
+
+where $w_{qx}$ represents the weight of the connection between nodes $q$ and $x$. 
+
+While strength centrality provides a well-defined metric for vertices, its direct application to edges lacks interpretability, since edge weights alone do not fully describe their structural role. To address this, \textit{nearest-neighbor edge centrality}\textsuperscript{\cite{Broehl2022straightforward}} is introduced
+
+For weighted network, it is formulated as:
+
+\begin{equation}
+\CNE(q)=\frac{\CSV(a)+\CSV(b)-2w(q)}{|\CSV(a)-\CSV(b)|+1}\;w(q).
+\label{eq:CNE}
+\end{equation}
+
+where $w(q) = w_{ab}$ denotes the edge weight and $q \in \left\{1, \dots, E \right\}$ \& $(a, b) \in \left\{1, \dots, V  \right\}$. 
+The numerator reflects the summed strengths of the connected vertices, with the penalty term $2 w(q)$ preventing inflation due to extreme weights. The denominator uses the vertices’ strength difference to stabilize the metric across diverse weight distributions and avoid bias from isolated high-degree vertices. 
+
+\textbf{\textit{Eigenvector centrality}} assigns a network constituent as central if its adjacent constituents of the same type are also central. This concept thus considers the influence of a vertex/edge (v/e) on the network as a whole. Eigenvector centrality of vertex\textsuperscript{\cite{Bonacich1972factoring}} or edge\textsuperscript{\cite{Broehl2019centrality}} $q$ is defined as the $q$th entry of the eigenvector $\bf{v}$ corresponding to the dominant eigenvalue $\lambda_{\max}$ of matrix ${\bf M}$, which can be derived
+from the eigenvector equation ${\bf M}\bf{v} = \lambda\bf{v}$ using the power iteration method:
+%
+\begin{equation}
+\CEVE(q)=\frac{1}{\lambda_{\max}}\sum_{x}^{}M_{qx}\,\CEVE(x).
+\label{eq:CEVE}
+\end{equation} 
+In case of edges, $\left\{q,x\right\}\in\mathcal{E}$ and ${\bf M}$ denotes the weight matrix $\mathcal{W}^{\rm (e)}\in[0,1]^{E \times E}$ whose entries $\mathcal{W}^{\rm (e)}_{qx}$ are assigned the average weight of edges $q$ and $x$ if these edges are connected to a same vertex, and 0 otherwise. 
+As above, we define $\mathcal{W}^{\rm (e)}_{qq} \defi 0 \,\forall\, q$ with $q\in\left\{1,\ldots,E\right\}$.
+
+Eigenvector centrality extends beyond simple degree counts by weighting a vertex or an edge according to the importance of its neighbors.
+
+
+\subsubsection*{Path-based centrality concepts} 
+%
+Path-based centralities such as betweenness and closeness centrality quantify how vertices and edges facilitate global communication through shortest paths, capturing their structural significance in supporting information transfer and identifying key regions and connections that modulate functional interactions.
+
+\textbf{\textit{Closeness centrality}} considers the distances (length of the respective shortest paths) between a constituent and all other constituents in a network, thereby quantifying how efficiently a node or an edge connects to all other regions by measuring the average shortest-path distance. Closeness centrality of a vertex $q$ is formally given as\textsuperscript{\cite{Bavelas1950communication}}:
+\begin{equation}
+\CCV(q)=\frac{V-1}{\sum_{x}{m_{qx}}}. 
+\label{eq:CCV}
+\end{equation}
+with $(q, x) \in \left\{1, \dots, V \right\}$, $m_{qx}$ represents the shortest path distance between vertices $q$ and $x$, and $V$ is the total number of nodes in the network. 
+
+For edges, closeness centrality can be defined by considering the extent to which an edge facilitates the shortest paths across the network. This is formulated as\textsuperscript{\cite{Broehl2019centrality}}:
+\begin{equation}
+\begin{aligned}
+\CCE(q) = \frac{E-1}{\sum_x (d_{xa} + d_{xb})}.
+\label{eq:CCE1}
+\end{aligned}
+\end{equation}
+where $d_{xa}$ and $d_{xb}$ are the shortest path distances from node $x$ to the target nodes $a$ and $b$ through edge $q$, respectively, and $E$ is the total number of edges. %Equivalently, it can be expressed as:
+
+Constituents with high closeness centrality are positioned to rapidly integrate and disseminate neural information, reflecting a central role in global coordination and accessibility across functional sub-networks. 
+
+\textbf{\textit{Betweenness centrality}} considers the frequency of shortest paths traversing a given constituent thereby assessing the extent to which a node or edge acts as a bridge in shortest paths between other network constituents. 
+Formally, vertex/edge betweenness centrality (of vertex/edge $q$) can be defined as\textsuperscript{\cite{Freeman1977set, Brandes2001faster, Girvan2002community, Broehl2019centrality}}
+\begin{equation}
+\CBVE(q)=\frac{2}{A} \sum_{x\neq y} \frac{m_{xy}(q)}{M_{xy}}. 
+\label{eq:CBVE}
+\end{equation}
+where $q \in \left\{1, \ldots, V \right\}$ (for vertices), resp. $q \in \left\{1, \ldots, E \right\}$ (for edges), with $(x,y) \in \{1, \dots, V\}$), $m_{xy}(k)$ denotes the number of shortest paths between vertices $x$ and $y$ that pass through $k$, and $M_{xy}$ represents the total number of shortest paths between $x$ and $y$. The normalization factor is given by $A = (V-1)(V-2)$ in case of vertices and $A = V(V-1)$ for edge betweenness.
+In general, a high (low) centrality value indicates a high (low) importance of a constituent within a network. 
+
+A high betweenness centrality value indicates that a node or edge plays a crucial role in controlling the flow of information, thereby serving as a potential bottleneck or a key relay point for signal transmission between distinct brain regions.
+
+Interestingly, if an edge incidents on low-degree nodes may receive exaggerated centrality values due to their obligatory role in shortest paths connecting peripheral nodes to the rest of the network. This effect underscores the need for careful interpretation, particularly in networks where terminal nodes (degree-1 nodes) are abundant. 
+In dense functional networks, where many alternative shortest paths coexist, edge betweenness centrality scores also tend to distribute more uniformly, as no single edge disproportionately supports global communication.
+
+\subsection*{Weighted Jaccard similarity}
+The similarity between two observations $p$ and $q$ of the same network quantity with the weighted Jaccard index (wJI/S). An observation is any instance in which a non-negative value $v(i)$ is assigned to each element $i$ of a common set, such as the nodes or edges of networks defined on the same electrode montage. Accordingly, $p$ and $q$ may denote two subjects, two sessions, two frequency bands or two network representations. For element $i$, the weighted Jaccard index is
+\begin{equation}
+    J_{pq}(i) = \frac{\min[x_p(i),\,x_q(i)]}{\max[x_p(i),\,x_q(i)]}
+\label{eq:JI}
+\end{equation}
+By construction, $J_{pq}(i) \in [0, 1]$, with $J_{pq}(i) = 1$ when the two observations take identical non-zero values at element $i$. 
+%
+Unlike set-based overlap, the \textit{weighted index} compares magnitudes; for binary quantities, $x(i) \in \{0, 1\}$, it reduces to the classical Jaccard overlap of a single element.  Equation~\eqref{eq:JI} is undefined when both values are zero, as for an edge absent from both binary networks or an element with zero centrality in both observations; such cases were assigned $J_{pq}(i) = 0$. 
+%
+Consequently, for \textit{binary adjacency} $J_{pq}(i) = 1$ only when the edge is present in both observations.
+
+In the present study, $p$ and $q$ denote subjects $a$ and $b$. Equation~\eqref{eq:JI} was evaluated separately in each epoch $k$, pairing the $k$th chronological epoch of one subject with the $k$th chronological epoch of the other, yielding $J^{k}_{ab}(i)$. The subject-pair similarity was obtained by averaging over epochs,
+\begin{equation}
+    J_{ab}(i) = \frac{1}{K} \sum_{k=1}^{K} J^{k}_{ab}(i)
+\label{eq:avgJI}
+\end{equation}
+For each network quantity and representation, this procedure yielded a $190 \times 19$ (node) or $190 \times 171$ (edge) similarity matrix.
+
+
+
+
+%%%%%%%%%%%%%%%% REFERENCES %%%%%%%%%%%%%%%
+\bibliography{infbrain} % for a file named infbrain.bib
+\bibliographystyle{naturemag}
+
+
+\end{document} 
+% End of science_template.tex
