@@ -11,6 +11,8 @@ DERIVATIVES_PATH = DATASET_PATH / "derivatives" / "NeuronicEEG"
 OUTPUT_TENSORS_DIR = BASE_DIR / "processed_tensors"
 TABLES_DIR = BASE_DIR / "tables"
 FIGURES_DIR = BASE_DIR / "figures"
+# Manuscript versions of the main figures (paper_figures.py, figure1_study_design.py), numbered as in the paper
+PAPER_FIGURES_DIR = BASE_DIR / "figures_paper"
 
 # Cohort specification: 19 infants with >= 12 epochs in both ses-1 and ses-2
 SUBJECT_IDS = [

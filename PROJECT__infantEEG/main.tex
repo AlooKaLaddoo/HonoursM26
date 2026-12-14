@@ -185,27 +185,107 @@ A second limitation concerns the level at which similarity is assessed. Fingerpr
 
 Here we address these questions using longitudinal scalp EEG recorded during NREM stage~II sleep, which places all infants in a common physiological state\textsuperscript{\cite{Harmony2024normative}}. In $19$ healthy term-born infants recorded at a median age of $3.0$~months and again after a median interval of $3.3$~months, we construct weighted and binary functional networks and attribute each vertex and edge with strength-, eigenvector- and path-based (closeness and betweenness) centralities within a unified framework. We quantify similarity with the weighted Jaccard index, applied element-wise, along two complementary axes: between infants within a session, which measures the extent to which network organization is shared across the population, and within infants between sessions, which measures the extent to which it constitutes an individual signature. Combining both axes in an identifiability framework separates universal from individual features of infant network organization and locates them in anatomical space.
 
-\tbi{summary of the principal findings}
+We find that infant EEG networks share a substantial, spatially organized architecture but carry little stable individual signature. All $26$ network quantities were more similar across infants than expected by chance in both sessions, most strongly within cortical regions and between nearby electrodes, and infants became more alike between $3$ and $6$ months in broadband, delta and theta connectivity. Within a single recording, each infant's network resembled its own other epochs more closely than those of other infants. Across the three-month interval, however, this specificity largely disappeared: infants were only marginally more similar to their own earlier recording than to other infants, only one of the $3{,}230$ network elements was classed as individual, and the stable infant-specific component accounted for $5.2\%$ of the variance of single-epoch network values, against $71.0\%$ for fluctuation between epochs. The only cross-session effect that survived correction for multiple comparisons, in theta-band connectivity, did not persist when zero-lag coupling was discounted.
 
 
 %%%%%%%%%%%%%%%%% RESULTS %%%%%%%%%%%%%%%%%%%%%
 \section*{Results}
-\subsection*{xx}
-xx
 
 %%%%%% fig.1 %%%%%%%
 \begin{figure}[!h]
     \centering
- %   \includegraphics[width=16.5cm, height=8.2cm]{frog.jpg}
-    \caption{\textbf{xx}
-    \textbf{(a)} xx. 
-    %
-    \textbf{(b)} xx.
-    %
-    \textbf{(c)} xx. 
+    \includegraphics[width=\textwidth]{figures/Figure_1_Study_Design.pdf}
+    \caption{\textbf{Study design.}
+    Each of the $19$ infants was recorded twice during NREM stage~II sleep (\texttt{ses-1} and \texttt{ses-2}); each recording contributed $K = 12$ epochs of $2.56$~s (white, epochs $1-6$; grey, epochs $7-12$). Arrows show the four comparisons between recordings: different infants within a session (universality, $U_s$); the first and second halves of one recording (within-recording stability, $W_s$), against the first half of one infant and the second half of another (matched baseline, $O_s$, dashed); the same infant across sessions (self-similarity, $I_{\mathrm{self}}$); and different infants across sessions ($I_{\mathrm{others}}$). Two infants are shown; all $171$ infant pairs were compared.
     }
-    \label{fig:IF}
+    \label{fig:design}
 \end{figure}
+
+%%%%%% fig.2 %%%%%%%
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Figure_2_Recording_Level_Similarity.pdf}
+    \caption{\textbf{Recording-level similarity for the four comparison types.}
+    Weighted Jaccard similarity $S$ for each of the $26$ network quantities; F02, F04, F06, F08, F11, F13, F15 and F17 are node quantities ($19$ elements), all others edge quantities ($171$ elements). \textbf{(A)} Within-recording stability $W_1$ and $W_2$ (first versus last six epochs of the same recording). \textbf{(B)} Universality $U_1$ and $U_2$ (different infants within the same session). In (A) and (B), filled markers denote \texttt{ses-1} and open markers \texttt{ses-2}. \textbf{(C)} Longitudinal self-similarity $I_{\mathrm{self}}$ (the same infant across sessions; filled) and the cross-subject baseline $I_{\mathrm{others}}$ (different infants across sessions; open). Markers show estimates and horizontal bars their $95\%$ infant-bootstrap confidence intervals.
+    }
+    \label{fig:forest}
+\end{figure}
+
+\subsection*{A shared network architecture across infants}
+Across all $26$ network quantities, infants were more similar to one another than expected under an element-shuffle null at both sessions, and this shared component was spatially organised. Universality $U_s$ exceeded the null for every quantity in both sessions ($p = 5 \times 10^{-6}$, the smallest value attainable with $200{,}000$ permutations; all $q < 0.05$; Fig.~\ref{fig:forest}). Its magnitude depended on the quantity, ranging from $0.175$ for the binary edge betweenness (F12, \texttt{ses-1}) to $0.830$ for the weighted node eigenvector centrality (F06, \texttt{ses-2}); the weighted correlations lay between $0.590$ and $0.653$ (broadband, \texttt{ses-1}: $U_1 = 0.6110$, 95\% CI $0.5946-0.6284$). At the level of single elements, $77-92\%$ of the elements of the broadband, delta, theta and alpha weighted correlations and of the weighted edge strength and edge eigenvector were universal, that is, significant in both sessions (F01, F05, F07, F19, F21, F23; $59.1\%$ for the beta-band weighted correlation, F25), against $28-36\%$ of the edges of the binary adjacencies (F10, F20, F22, F24, F26).
+
+Similarity was highest within cortical regions and lowest between distant regions (Fig.~\ref{fig:heatmaps}). For the broadband weighted correlation at \texttt{ses-1}, regional universality was $0.8245$ (F--F), $0.8178$ (P--P), $0.8268$ (O--O) and $0.7645$ (C--C) within regions, against $0.4294$ (F--O), $0.4568$ (C--O), $0.4648$ (F--P) and $0.4694$ (F--T) for long-range pairs; $32$ of the $34$ within-region edges were universal, against $112$ of the $137$ between-region edges. Across edge quantities, the universality of an edge declined with inter-electrode distance (Spearman $\rho$ from $-0.715$ to $-0.875$ in $16$ of $18$ quantities; universality was unrelated to distance for the weighted edge eigenvector, F07, and increased weakly with it for the weighted edge closeness, F09, $\rho = 0.219$, $q = 0.009$), and the excess of within- over between-region universality was significant in $17$ of $18$ quantities and in all $18$ after regressing out distance.
+
+%%%%%% fig.3 %%%%%%%
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Figure_3_Element_Heatmaps.pdf}
+    \caption{\textbf{Element similarity for every infant pair (broadband weighted correlation).}
+    Weighted Jaccard similarity $J(e)$ of each of the $171$ infant pairs (rows) at each of the $171$ edges (columns, grouped by region pair and separated by cyan lines) at \textbf{(A)} \texttt{ses-1} and \textbf{(B)} \texttt{ses-2}. In each panel, rows are sorted by the absolute age difference of the pair in that session, smallest at the top. The strip above the heatmaps gives the hemispheric category of each edge, and the green line marks the twin pair. The colour scale is fixed from $0$ to $1$.
+    }
+    \label{fig:heatmaps}
+\end{figure}
+
+\subsection*{Individuality within a recording}
+Within a recording, each infant's network resembled its own other epochs more closely than those of other infants, for almost every quantity and at both ages (Fig.~\ref{fig:forest}). The contrast between within-recording stability and the matched baseline, $W_s - O_s$, was positive for all $26$ quantities in both sessions, and significant in $23$ of $26$ at \texttt{ses-1} (not F11, F15 and F17) and in all $26$ at \texttt{ses-2}. It ranged from $0.002$ to $0.156$ Jaccard units and was largest in the beta band (F25: $0.156$ at \texttt{ses-1} and $0.135$ at \texttt{ses-2}; F26: $0.136$ and $0.105$); for the broadband weighted correlation it was $0.0592$ (95\% CI $0.0435-0.0748$) at \texttt{ses-1}. At the element level, $80$ (\texttt{ses-1}) and $61$ (\texttt{ses-2}) of the $171$ edges of this quantity showed a significant positive contrast. Pairing adjacent epochs instead of the two halves of the recording gave a positive contrast with bootstrap $p < 0.05$ for all $26$ quantities in both sessions.
+
+\subsection*{Individuality across sessions}
+Across the three-month interval, infants were only marginally more similar to their own earlier recording than to other infants (Figs.~\ref{fig:forest} and \ref{fig:matrices}). For the broadband weighted correlation, self-similarity was $I_{\mathrm{self}} = 0.6357$, against $I_{\mathrm{others}} = 0.6276$. The differential identifiability $I_{\mathrm{diff}}$ was positive for all $26$ quantities but small ($0.001-0.017$); it reached uncorrected $p < 0.05$ for nine quantities (F01, F02, F05, F06, F07, F19, F21, F22, F23), and after FDR correction only for the theta-band weighted correlation (F21: $I_{\mathrm{diff}} = 0.0105$, 95\% CI $0.0031-0.0179$, $q = 0.043$). Identification accuracy, averaged over both directions, ranged from $0\%$ to $15.8\%$ against a chance level of $5.3\%$, with a best single direction of $21.1\%$ (F01 from \texttt{ses-1} to \texttt{ses-2}; F21 from \texttt{ses-2} to \texttt{ses-1}); no accuracy remained significant after FDR correction.
+
+%%%%%% fig.4 %%%%%%%
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Figure_4_Identifiability_Matrices.pdf}
+    \caption{\textbf{Cross-session identifiability.}
+    Recording-level similarity $S$ between \texttt{ses-1} of each infant (rows) and \texttt{ses-2} of each infant (columns) for \textbf{(A)} the broadband weighted correlation, \textbf{(B)} weighted node strength, \textbf{(C)} weighted node eigenvector centrality, \textbf{(D)} broadband binary adjacency, \textbf{(E)} theta-band weighted correlation and \textbf{(F)} alpha-band binary adjacency. Infants are labelled by the last digits of their identifiers (e.g. 64 for sub-NORB00064). Cyan boxes mark the diagonal, i.e. each infant compared with itself. Panel titles give $I_{\mathrm{diff}}$, its FDR-corrected $q$ across the $26$ quantities and the mean identification accuracy. Each panel has its own colour scale.
+    }
+    \label{fig:matrices}
+\end{figure}
+
+\subsection*{Universal and individual constituents}
+At the level of single nodes and edges, universality was widespread, whereas a stable individual signature was essentially absent (Fig.~\ref{fig:plane}). Of the $3{,}230$ elements of all $26$ quantities, only one was classed as individual (the F8--T6 edge of the delta-band binary adjacency, F20) and none as both universal and individual; all others were universal or neither. $I_{\mathrm{diff}}(e)$ remained close to zero across the full range of universality (broadband weighted correlation: $-0.023$ to $0.061$, for $U(e)$ between $0.41$ and $0.94$), was unrelated to inter-electrode distance in every edge quantity (all $q > 0.05$), and did not reach significance at any electrode in the node quantities.
+
+%%%%%% fig.5 %%%%%%%
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Figure_5_Universality_Individuality_Plane.pdf}
+    \caption{\textbf{Universality--individuality plane.}
+    Each point is one element, placed at its universality $U(e)$, the mean of $U_1(e)$ and $U_2(e)$, and its differential identifiability $I_{\mathrm{diff}}(e)$, for \textbf{(A)} the broadband weighted correlation, \textbf{(B)} weighted node eigenvector centrality, \textbf{(C)} broadband binary adjacency and \textbf{(D)} alpha-band binary adjacency. Colour indicates the region (nodes) or region pair (edges); circles mark nodes and within-region edges, triangles between-region edges. Filled markers denote $U_s(e)$ significant in both sessions and black rings significant $I_{\mathrm{diff}}(e)$. The dashed line marks $I_{\mathrm{diff}}(e) = 0$, and panel titles give the number of elements in each class. All panels share the $U(e)$ axis, and panels in the same row share the $I_{\mathrm{diff}}(e)$ axis. Note the different scales of the two axes.
+    }
+    \label{fig:plane}
+\end{figure}
+
+\subsection*{Change between 3 and 6 months}
+Between the two sessions, infants became more alike in broadband, delta and theta connectivity, whereas self-similarity did not depend on the time between recordings (Fig.~\ref{fig:development}). The change in universality, $\Delta U = U_2 - U_1$, was positive and significant ($q < 0.05$) for nine quantities: the broadband weighted correlation ($+0.042$), weighted edge betweenness ($+0.051$), weighted node and edge eigenvector centrality ($+0.034$ and $+0.033$) and binary adjacency ($+0.024$), and the delta- and theta-band weighted correlations ($+0.040$ and $+0.039$) and binary adjacencies ($+0.018$ and $+0.027$). No quantity became significantly less universal; the estimates for the alpha band and the beta-band weighted correlation were negative but not significant (F23 $-0.011$, F24 $-0.018$, F25 $-0.027$; F09 $-0.001$). Within-session similarity was unrelated to the age difference between infants (Mantel tests, all $q > 0.9$ in both sessions). Self-similarity was unrelated to the interval between sessions (broadband weighted correlation: $\rho = 0.0913$, 95\% CI $-0.3475$ to $0.4947$, $q = 0.97$) and to age at \texttt{ses-1}, with no quantity reaching $q < 0.05$. The infant recorded again after $4.0$ days (sub-NORB00064) had a self-similarity of $0.6491$ and the infant recorded again after $41.9$ days (sub-NORB00069) one of $0.6322$, both within the range of the cohort (mean $0.6357$).
+
+%%%%%% fig.6 %%%%%%%
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Figure_6_Change_Between_Sessions.pdf}
+    \caption{\textbf{Change between sessions.}
+    \textbf{(A)} Change in universality, $\Delta U = U_2 - U_1$, for each of the $26$ quantities, with its $95\%$ infant-bootstrap confidence interval; green, $\Delta U > 0$ with $q < 0.05$; grey, $q \geq 0.05$ (FDR across the $26$ quantities). \textbf{(B)} Self-similarity of each infant for the broadband weighted correlation against the interval between sessions, with a least-squares line; the two infants with the shortest intervals are labelled, and the Spearman correlation with its FDR-corrected $q$ across the $26$ quantities is given in the panel.
+    }
+    \label{fig:development}
+\end{figure}
+
+\subsection*{Trait, session and state variance}
+Most of the variance of single-epoch network values reflected fluctuation between epochs, and the stable infant-specific component was small (Fig.~\ref{fig:variance}). Averaged over all converged element models, the infant (trait) component accounted for $5.2\%$, the session component for $23.8\%$ and the epoch (state) component for $71.0\%$ of the variance. The trait component was largest for the weighted node eigenvector centrality (F06, $14.4\%$). The beta-band weighted correlation was the exception, with a session component of $60.1\%$ and an epoch component of $32.8\%$; with age as a covariate, its session component fell to $54.1\%$ and its trait component rose to $11.6\%$. Of the $2{,}375$ element models, $372$ did not converge ($320$ with age as a covariate); binary adjacencies were not modelled.
+
+%%%%%% fig.7 %%%%%%%
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/Figure_7_Variance_Partition.pdf}
+    \caption{\textbf{Variance partition.}
+    Mean proportion of the variance of each element attributed to the infant (trait), the session and the epoch (state) by a linear mixed-effects model, averaged over the converged element models of each quantity (number of converged models out of the number of elements in parentheses). Binary adjacencies were not modelled.
+    }
+    \label{fig:variance}
+\end{figure}
+
+\subsection*{The twin pair}
+The single twin pair (sub-NORB00086 and sub-NORB00087) was not consistently more similar than unrelated infants. For the broadband weighted correlation, its similarity ranked at the $12.9$th (\texttt{ses-1}) and $26.9$th (\texttt{ses-2}) percentile of all $171$ infant pairs, at the $11.8$th and $20.6$th percentile among the other pairs involving either twin, and at the $12.8$th and $24.3$rd percentile among age-matched pairs. Their similarity exceeded the $95$th percentile of all $171$ pairs only at \texttt{ses-2} and only for the alpha-band binary adjacency ($98.2$th percentile) and the beta-band weighted correlation ($97.1$th percentile), and one twin was identified as the other across sessions only for the alpha-band binary adjacency. With a single pair, these results are descriptive.
+
+\subsection*{Robustness}
+The principal conclusions were insensitive to the analytic choices tested, with one exception: the only significant cross-session effect did not survive control for volume conduction. $I_{\mathrm{diff}}$ kept its sign in all $26$ quantities when undefined comparisons were set to zero, when all $K \times K$ epoch pairs were compared, when values were normalised to their sum and with the average reference; in $25$ of $26$ without the twins; in all $13$ quantities tested with fixed-density binarisation; and in $20$ of $26$ with $K = 6$ epochs, where all six reversals occurred in quantities with a baseline $I_{\mathrm{diff}}$ of at most $0.0097$. Setting undefined comparisons to zero left $U_1$, $U_2$ and identification accuracy unchanged in every quantity and changed $I_{\mathrm{diff}}$ by at most $3 \times 10^{-5}$, but reduced the number of universal elements in $11$ binary and betweenness quantities, removed the single individual element and produced one universal and individual element (F12). With the debiased weighted phase-lag index, which discounts zero-lag coupling, universality fell from $0.6110$ to $0.3526$ for the broadband and from $0.5906$ to $0.2017$ for the theta-band connectivity, and the theta-band $I_{\mathrm{diff}}$ became negative ($0.0105$ to $-0.0090$), with identification accuracy falling from $13.2\%$ to $0\%$; $I_{\mathrm{diff}}$ kept its sign in $4$ of the $5$ connectivity quantities tested.
 
 
 
@@ -274,7 +354,7 @@ Each connectivity matrix defined an undirected graph $G = (V, E)$ on $|V| = 19$ 
 %
 \textit{Weighted networks} were fully connected, with edge weights $W_{ij} \in [0, 1]$. 
 %
-\textit{Binary networks} were obtained by connectivity-preserving \tbi{try to come with a simpler term(wlog) for 'connectivity-preserving'} adaptive thresholding. The threshold $\tau$ was decreased from 1 in steps of $\Delta\tau = 0.05$, with
+\textit{Binary networks} were obtained by thresholding each connectivity matrix at the highest value that kept the network connected. The threshold $\tau$ was decreased from 1 in steps of $\Delta\tau = 0.05$, with
 \begin{equation}
     A_{ij}(\tau) = 
     \begin{cases}
@@ -386,6 +466,10 @@ A high betweenness centrality value indicates that a node or edge plays a crucia
 Interestingly, if an edge incidents on low-degree nodes may receive exaggerated centrality values due to their obligatory role in shortest paths connecting peripheral nodes to the rest of the network. This effect underscores the need for careful interpretation, particularly in networks where terminal nodes (degree-1 nodes) are abundant. 
 In dense functional networks, where many alternative shortest paths coexist, edge betweenness centrality scores also tend to distribute more uniformly, as no single edge disproportionately supports global communication.
 
+\subsection*{Network quantities}
+\label{subsec:quantities}
+Combining the two network representations with the centrality concepts above yielded $26$ network quantities, indexed F01--F26, each of which assigns a non-negative value to every node ($19$ elements) or every edge ($171$ elements) of the network of an epoch. From the broadband weighted networks we obtained the edge weights (weighted correlation, F01), vertex and edge betweenness (F02, F03), vertex strength (F04), nearest-neighbour edge centrality (edge strength, F05), vertex and edge eigenvector centrality (F06, F07) and vertex and edge closeness (F08, F09). The same nine quantities were obtained from the broadband binary networks (F10--F18), with the adjacency $A_{ij}$ in place of the edge weights (F10) and the degree in place of the strength (F13); in binary networks, shortest paths were measured in number of edges, all edge weights in Eqs.~\eqref{eq:CNE} and \eqref{eq:CEVE} were set to $1$, and edges absent from the network were assigned the value $0$. For each frequency band, the weighted correlation and the binary adjacency were retained: delta (F19, F20), theta (F21, F22), alpha (F23, F24) and beta (F25, F26). Together, the $26$ quantities comprise $3{,}230$ elements.
+
 \subsection*{Weighted Jaccard similarity}
 The similarity between two observations $p$ and $q$ of the same network quantity with the weighted Jaccard index (wJI/S). An observation is any instance in which a non-negative value $v(i)$ is assigned to each element $i$ of a common set, such as the nodes or edges of networks defined on the same electrode montage. Accordingly, $p$ and $q$ may denote two subjects, two sessions, two frequency bands or two network representations. For element $i$, the weighted Jaccard index is
 \begin{equation}
@@ -404,6 +488,68 @@ In the present study, $p$ and $q$ denote recordings of subjects $a$ and $b$, eit
 \label{eq:avgJI}
 \end{equation}
 If $J^{k}_{ab}(i)$ was undefined in all $K$ epochs, $J_{ab}(i)$ was left undefined and excluded from averages across subject pairs. For each network quantity and representation, this procedure yielded, in each session, a $171 \times 19$ (node) or $171 \times 171$ (edge) similarity matrix, and, between sessions, a $361 \times 19$ (node) or $361 \times 171$ (edge) similarity matrix covering all $19 \times 19$ combinations of \texttt{ses-1} of subject $a$ with \texttt{ses-2} of subject $b$.
+
+Below, $R = (a, s)$ denotes the recording of subject $a$ in session $s$, and $J_{(a,s),(b,s')}(e)$ the element similarity of Eq.~\eqref{eq:avgJI} between two recordings at element $e$.
+
+\subsection*{Recording-level similarity}
+\label{subsec:recS}
+To compare whole networks, the similarity of epoch $k_1$ of recording $R_1$ and epoch $k_2$ of recording $R_2$ was quantified with the recording-level weighted Jaccard index
+\begin{equation}
+    S^{(k_1, k_2)}_{R_1 R_2} = \frac{\sum_{e} \min[x_{R_1, k_1}(e),\, x_{R_2, k_2}(e)]}{\sum_{e} \max[x_{R_1, k_1}(e),\, x_{R_2, k_2}(e)]},
+\label{eq:S}
+\end{equation}
+where the sums run over all elements of a network quantity, so that elements with large values contribute more. The similarity of the two recordings is the average over a set $\mathcal{P}$ of epoch pairs, $S_{R_1 R_2} = |\mathcal{P}|^{-1} \sum_{(k_1, k_2) \in \mathcal{P}} S^{(k_1, k_2)}_{R_1 R_2}$. Unless stated otherwise, $\mathcal{P}$ contained the $K$ matched pairs $(k, k)$. An epoch pair in which all elements are zero in both epochs is undefined and was excluded, as at the element level.
+
+\subsection*{Universality}
+\label{subsec:universality}
+Universality quantifies how similar different infants are within a session. At the element and recording level, it was defined as the mean over subject pairs,
+\begin{equation}
+    U_s(e) = \frac{1}{|\mathcal{A}_s(e)|} \sum_{(a,b) \in \mathcal{A}_s(e)} J_{(a,s),(b,s)}(e), \qquad U_s = \frac{1}{171} \sum_{a < b} S_{(a,s),(b,s)},
+\label{eq:U}
+\end{equation}
+where $\mathcal{A}_s(e)$ is the set of the $171$ subject pairs ($a < b$) for which $J_{(a,s),(b,s)}(e)$ is defined; $S_{(a,s),(b,s)}$ was defined for all pairs. $U(e) = [U_1(e) + U_2(e)]/2$ denotes the element universality averaged over both sessions, and $\Delta U = U_2 - U_1$ the change between sessions. Regional universality $U_s(g)$ was obtained by averaging $J_{(a,s),(b,s)}(e)$ over the elements of a region $g$ before averaging over pairs, for five node regions (frontal, F: Fp1, Fp2, F3, F4, F7, F8, Fz; central, C: C3, C4, Cz; temporal, T: T3--T6; parietal, P: P3, P4, Pz; occipital, O: O1, O2) and the $15$ edge region pairs they form (e.g. F--F, F--O).
+
+The significance of $U_s(e)$ and $U_s$ was assessed against an element-shuffle null: for each subject pair, the element labels of the second subject were randomly permuted, with the same permutation for all $K$ epochs of the pair, and $U_s(e)$ and $U_s$ were recomputed. The null thus tests whether infants are similar at the same elements, rather than merely in the range of their values.
+
+\subsection*{Within-recording individuality}
+\label{subsec:within}
+Within-recording stability compares the first and the second half of a recording. For subject $a$ in session $s$, the epochs were paired as $(k, k + K/2)$, $k = 1, \dots, K/2$, which gave the recording-level stability $W_s(a)$ and, per element, $W_s(a, e)$. The matched baseline $O_s(a)$ is the mean similarity of the first half of subject $a$ with the second half of each of the $18$ other subjects, with the same pairing. The contrast $W_s - O_s$, the mean of $W_s(a) - O_s(a)$ over subjects (and per element $W_s(e) - O_s(e)$), measures how much more an infant resembles itself than other infants within a recording. As a sensitivity analysis, adjacent epochs were paired instead, $(k, k+1)$ for odd $k$.
+
+\subsection*{Cross-session identifiability}
+\label{subsec:identifiability}
+Similarity across sessions was summarised in the $19 \times 19$ identifiability matrix $M[a, b] = S_{(a,1),(b,2)}$, whose rows correspond to \texttt{ses-1} and columns to \texttt{ses-2}. Following the differential identifiability framework\textsuperscript{\cite{Amico2018quest}}, self-similarity $I_{\mathrm{self}}$ is the mean of the $19$ diagonal entries, $I_{\mathrm{others}}$ the mean of the $342$ off-diagonal entries, and
+\begin{equation}
+    I_{\mathrm{diff}} = I_{\mathrm{self}} - I_{\mathrm{others}},
+\label{eq:Idiff}
+\end{equation}
+expressed in Jaccard units. $I_{\mathrm{diff}} > 0$ indicates that infants resemble their own earlier recording more than they resemble other infants; maturation shared by all infants lowers $I_{\mathrm{self}}$ and $I_{\mathrm{others}}$ alike and is removed by the subtraction. The element-level quantities $I_{\mathrm{self}}(e)$, $I_{\mathrm{others}}(e)$ and $I_{\mathrm{diff}}(e)$ were computed in the same way from $M_e[a, b] = J_{(a,1),(b,2)}(e)$. Identification accuracy was obtained by nearest-neighbour assignment: forward, each \texttt{ses-1} recording was assigned to the \texttt{ses-2} recording of highest similarity (row maximum of $M$); backward, each \texttt{ses-2} recording to the \texttt{ses-1} recording of highest similarity (column maximum); ties counted as incorrect. Mean accuracy is the average of both directions, with a chance level of $1/19 = 5.3\%$.
+
+Each element was classed as \textit{universal} when $U_s(e)$ was significant in both sessions and $I_{\mathrm{diff}}(e)$ was not, as \textit{individual} when only $I_{\mathrm{diff}}(e)$ was significant, as \textit{universal and individual} when both were, and as \textit{neither} otherwise.
+
+\subsection*{Age, interval and electrode distance}
+\label{subsec:age}
+Within each session, the relation between network similarity $S_{(a,s),(b,s)}$ and the absolute age difference $\Delta_{ab}$ was assessed with a Mantel test, i.e. the Spearman correlation across the $171$ pairs, with a null distribution obtained by permuting the rows and columns of the age-difference matrix simultaneously. The dependence of self-similarity $M[a, a]$ on the interval between sessions and on age at \texttt{ses-1} was assessed with Spearman correlations across the $19$ infants, with a null distribution obtained by permuting the interval (or age) values. For edge quantities, we computed the Spearman correlation of $U(e)$ and of $I_{\mathrm{diff}}(e)$ with the Euclidean distance between the two electrodes, using the three-dimensional electrode coordinates provided with the dataset (template positions in MNI305 space, identical for all recordings), and the difference in mean $U(e)$ between within-region and between-region edges, both on $U(e)$ itself and on its residuals after linear regression on distance.
+
+\subsection*{Variance partition}
+\label{subsec:variance}
+For each element, the variance of its $456$ epoch values ($19$ infants, $2$ sessions, $12$ epochs) was partitioned with a linear mixed-effects model fitted after a rank-based inverse normal transformation,
+\begin{equation}
+    y = \mu + u_a + v_{a,s} + \varepsilon,
+\label{eq:lmm}
+\end{equation}
+with a random intercept per infant, $u_a \sim \mathcal{N}(0, \sigma^2_u)$ (trait), a random effect per infant and session, $v_{a,s} \sim \mathcal{N}(0, \sigma^2_v)$ (session), and a residual $\varepsilon \sim \mathcal{N}(0, \sigma^2_\varepsilon)$ (epoch, or state). The trait, session and state proportions are $\sigma^2_u$, $\sigma^2_v$ and $\sigma^2_\varepsilon$ divided by their sum. Models were fitted by restricted maximum likelihood (statsmodels \texttt{MixedLM}); fits that did not converge were excluded, and the binary adjacencies, whose values are only $0$ or $1$, were not modelled. A second model added mean-centred age as a fixed effect.
+
+\subsection*{Twin pair}
+\label{subsec:twins}
+The cohort includes one pair of twins (sub-NORB00086 and sub-NORB00087). In each session, their similarity $S$ was expressed as a percentile rank among all $171$ subject pairs, among the $34$ other pairs involving either twin, and among the non-twin pairs with an age difference of at most $7$ days ($78$ pairs at \texttt{ses-1} and $37$ at \texttt{ses-2}). A twin was considered identified as the other across sessions when the other twin held the single highest value in its row or column of $M$.
+
+\subsection*{Statistical analysis}
+\label{subsec:stats}
+Because each infant contributes to $18$ subject pairs, the pairs are not independent; confidence intervals were therefore obtained by resampling infants rather than pairs. Permutation tests used $200{,}000$ permutations, with $p = (1 + n_{\geq})/(1 + 200{,}000)$, where $n_{\geq}$ is the number of null values at least as large as the observed one (in absolute value for the two-sided Spearman and Mantel tests); for $I_{\mathrm{diff}}$, $I_{\mathrm{diff}}(e)$ and identification accuracy, the null distribution was obtained by permuting the subject labels of \texttt{ses-2}, i.e. the columns of $M$ and, jointly, of all $M_e$. Confidence intervals ($95\%$) are percentile intervals from $200{,}000$ infant bootstrap resamples: statistics defined over subject pairs were averaged over the pairs of distinct drawn infants, and statistics defined per infant over the drawn infants. The contrasts $W_s - O_s$ and $W_s(e) - O_s(e)$, the change $\Delta U$ and the electrode-distance statistics were tested with two-sided bootstrap $p$-values, twice the smaller of the fractions of resamples $\leq 0$ and $\geq 0$. Multiple comparisons were controlled with the Benjamini--Hochberg false discovery rate (FDR) at $q < 0.05$, across the elements of each quantity for element-level tests and across the $26$ quantities ($18$ edge quantities for the electrode-distance analyses) for recording-level tests. All permutations and resamples were generated from a single random seed.
+
+\subsection*{Robustness checks}
+\label{subsec:robustness}
+The analyses were repeated under eight alternative choices, one at a time: (1) undefined comparisons set to $J = 0$ and $S = 0$; (2) averaging over all $K \times K$ epoch pairs instead of the matched pairs; (3) the first $K = 6$ epochs only; (4) exclusion of the twin pair ($N = 17$); (5) pattern-only comparison, with the values of each epoch divided by their sum (recording level only); (6) re-referencing to the common average, with all quantities rebuilt; (7) the debiased weighted phase-lag index (dwPLI), which discounts zero-lag coupling arising from volume conduction, in place of $|r|$ for the weighted correlations (F01, F19, F21, F23, F25), estimated across the $12$ epochs of each recording with MNE-Connectivity, which yields one network per recording (negative values set to $0$; frequencies below about $2$~Hz not estimated); and (8) fixed-density binarisation of the $13$ binary quantities, retaining the $m$ strongest edges of each network, with $m$ the median number of edges retained by the connectivity threshold across the $456$ networks of each type ($58.5$, $60.5$, $57$, $49$ and $50$ for the broadband, delta, theta, alpha and beta networks), rounded to the nearest even integer where the median fell halfway ($m = 58$, $60$, $57$, $49$ and $50$).
 
 
 
