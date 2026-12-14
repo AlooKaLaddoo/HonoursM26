@@ -246,9 +246,9 @@ Signals were acquired with a Medicid~3E digital electroencephalograph (Neuronic)
 
 \subsection*{Participant and epoch selection}
 \label{subsec:selection}
-Of the $103$ infants in the dataset, $81$ contributed a single session and $22$ contributed two or more longitudinal sessions. Because the wider project concerns developmental and between-session comparisons, the analysis was restricted to these $22$ infants. Three were excluded for insufficient artefact-free data, two in the first session (\texttt{ses-1}; 1 and 8 annotated epochs, respectively) and one in the second session (\texttt{ses-2}; 1 annotated epoch), yielding a final sample of $N = 19$ infants ($12$ male, $7$ female), each with at least $12$ annotated epochs in both sessions (range $12-35$ at \texttt{ses-1}; $20$ at \texttt{ses-2}). The present analysis used \texttt{ses-1} of each infant. Age at \texttt{ses-1} ranged from $83.1$ to $158.7$ days ($2.73-5.21$ months; median $91.8$ days; mean $\pm$ s.d. $101.8 \pm 23.0$ days), with $16$ of the $19$ infants aged between $83$ and $107$ days. Age at acquisition was obtained from the BIDS \texttt{*\_scans.tsv} files and sex from \texttt{participants.tsv}.\tbc{cross-check all the values here}
+Of the $103$ infants in the dataset, $81$ contributed a single session and $22$ contributed two or more longitudinal sessions. Because the wider project concerns developmental and between-session comparisons, the analysis was restricted to these $22$ infants. Three were excluded for insufficient artefact-free data, two in the first session (\texttt{ses-1}; 1 and 8 annotated epochs, respectively) and one in the second session (\texttt{ses-2}; 1 annotated epoch), yielding a final sample of $N = 19$ infants ($12$ male, $7$ female), each with at least $12$ annotated epochs in both sessions (range $12-35$ at \texttt{ses-1}; $20$ at \texttt{ses-2}). Both sessions of each infant were analysed. Age at \texttt{ses-1} ranged from $83.1$ to $158.7$ days ($2.73-5.21$ months; median $91.8$ days; mean $\pm$ s.d. $101.8 \pm 23.0$ days), with $16$ of the $19$ infants aged between $83$ and $107$ days. Age at \texttt{ses-2} ranged from $159.7$ to $291.4$ days ($5.25-9.57$ months; median $191.8$ days; mean $\pm$ s.d. $194.3 \pm 26.5$ days), and the interval between sessions ranged from $4.0$ to $132.7$ days (median $101.5$ days). Age at acquisition was obtained from the BIDS \texttt{*\_scans.tsv} files and sex from \texttt{participants.tsv}.\tbc{cross-check all the values here}
 
-For each infant, the first $K = 12$ annotated epochs in chronological order were analysed and indexed $k = 1, \dots, K$. These are the epochs labelled as artefact-free in the expert annotation files (label \texttt{eyes\_closed} in \texttt{*\_task-EEG\_annotations.tsv}). All $N(N-1)/2 = 171$ unordered subject pairs $(a, b)$ were considered, and each pair was characterised by its absolute age difference $\Delta_{ab} = |\mathrm{age}_a - \mathrm{age}_b|$, expressed in days.
+For each infant and session, the first $K = 12$ annotated epochs in chronological order were analysed and indexed $k = 1, \dots, K$. These are the epochs labelled as artefact-free in the expert annotation files (label \texttt{eyes\_closed} in \texttt{*\_task-EEG\_annotations.tsv}). All $N(N-1)/2 = 171$ unordered subject pairs $(a, b)$ were considered within each session, and each pair was characterised by its absolute age difference $\Delta_{ab} = |\mathrm{age}_a - \mathrm{age}_b|$ in that session, expressed in days.
 
 \subsection*{Signal pre-processing}
 \label{subsec:signalpreprop}
@@ -258,15 +258,15 @@ For frequency-resolved analyses, the continuous recordings were band-pass filter
 
 \subsection*{Functional connectivity}
 \label{subsec:connectivity}
-For subject $a$ and epoch $k$, functional connectivity between channels $i$ and $j$ was quantified as the absolute zero-lag Pearson correlation between their time series $x_i(t)$ and $x_j(t)$; $t = 1, \dots, T$ with $T = 512$ samples:
+For subject $a$, session $s$ and epoch $k$, functional connectivity between channels $i$ and $j$ was quantified as the absolute zero-lag Pearson correlation between their time series $x_i(t)$ and $x_j(t)$; $t = 1, \dots, T$ with $T = 512$ samples:
 \begin{equation}
-    W^{a,k}_{ij} = 
+    W^{a,s,k}_{ij} =
     \left|
     \frac{\sum_{t=1}^{T} \left[x_i(t)-\bar{x}_i\right] \left[x_j(t)-\bar{x}_j\right]}{\sqrt{\sum_{t=1}^{T} \left[x_i(t)-\bar{x}_i\right]^2 \, {\sum_{t=1}^{T}\left[x_j(t)-\bar{x}_j\right]^2}}}
     \right|
 \label{eq:corr}
 \end{equation}
-For each subject, epoch and frequency band, this yields a symmetric $19 \times 19$ matrix $\mathbf{W}$ with zero diagonal and $M = 171$ unique off-diagonal entries. Taking the absolute value treats positive and negative coupling of equal magnitude as equivalent.
+For each subject, session, epoch and frequency band, this yields a symmetric $19 \times 19$ matrix $\mathbf{W}$ with zero diagonal and $M = 171$ unique off-diagonal entries. Taking the absolute value treats positive and negative coupling of equal magnitude as equivalent.
 
 \subsection*{Construction of time-evolving functional brain networks}
 \label{subsec:constructTEFN}
@@ -282,7 +282,7 @@ Each connectivity matrix defined an undirected graph $G = (V, E)$ on $|V| = 19$ 
      0, & \text{otherwise}
     \end{cases}
 \end{equation}
-until the giant connected component (GCC) of $\mathbf{A}(\tau)$ recruited all $19$ nodes. The selected threshold $\tau_c$ is therefore the largest value on this grid for which the graph is connected. It was determined independently for each subject and epoch, so that network density varied across subjects and epochs \tbc{observed range of $\tau_c$ and edge density}.
+until the giant connected component (GCC) of $\mathbf{A}(\tau)$ recruited all $19$ nodes. The selected threshold $\tau_c$ is therefore the largest value on this grid for which the graph is connected. It was determined independently for each subject, session and epoch, so that network density varied across subjects, sessions and epochs \tbc{observed range of $\tau_c$ and edge density}.
 
 \subsection*{Unified centrality framework for vertices and edges}
 \label{subsec:cent-metrics}
@@ -398,12 +398,12 @@ Unlike set-based overlap, the \textit{weighted index} compares magnitudes; for b
 %
 Consequently, for \textit{binary adjacency} $J_{pq}(i) = 1$ only when the edge is present in both observations.
 
-In the present study, $p$ and $q$ denote subjects $a$ and $b$. Equation~\eqref{eq:JI} was evaluated separately in each epoch $k$, pairing the $k$th chronological epoch of one subject with the $k$th chronological epoch of the other, yielding $J^{k}_{ab}(i)$. The subject-pair similarity was obtained by averaging over epochs,
+In the present study, $p$ and $q$ denote recordings of subjects $a$ and $b$, either from the same session ($a \neq b$) or from different sessions (including $a = b$). Equation~\eqref{eq:JI} was evaluated separately in each epoch $k$, pairing the $k$th chronological epoch of one recording with the $k$th chronological epoch of the other, yielding $J^{k}_{ab}(i)$. The subject-pair similarity was obtained by averaging over epochs,
 \begin{equation}
     J_{ab}(i) = \frac{1}{K} \sum_{k=1}^{K} J^{k}_{ab}(i)
 \label{eq:avgJI}
 \end{equation}
-For each network quantity and representation, this procedure yielded a $171 \times 19$ (node) or $171 \times 171$ (edge) similarity matrix.
+For each network quantity and representation, this procedure yielded, in each session, a $171 \times 19$ (node) or $171 \times 171$ (edge) similarity matrix, and, between sessions, a $361 \times 19$ (node) or $361 \times 171$ (edge) similarity matrix covering all $19 \times 19$ combinations of \texttt{ses-1} of subject $a$ with \texttt{ses-2} of subject $b$.
 
 
 
