@@ -26,7 +26,8 @@
       "ses-1",
       "ses-2"
     ],
-    "n_epochs": 12
+    "n_epochs": 12,
+    "epoch_seconds": 2.56
   },
   "elements": {
     "n_nodes": 19,
@@ -411,24 +412,24 @@
     }
   },
   "tau_density_summary": {
-    "mean_tau": 0.5415570175438597,
+    "mean_tau": 0.5417763157894736,
     "min_tau": 0.25,
     "max_tau": 0.9,
-    "median_density": 58.0,
+    "median_density": 58.5,
     "min_density": 27.0,
     "max_density": 145.0
   },
   "frequency_band_summaries": {
     "delta": {
-      "mean_tau": 0.5541666666666667,
+      "mean_tau": 0.5535087719298246,
       "min_tau": 0.2,
       "max_tau": 0.9,
-      "median_density": 59.0,
+      "median_density": 60.5,
       "min_density": 28.0,
       "max_density": 137.0
     },
     "theta": {
-      "mean_tau": 0.5333333333333333,
+      "mean_tau": 0.5331140350877193,
       "min_tau": 0.25,
       "max_tau": 0.8,
       "median_density": 57.0,
@@ -436,7 +437,7 @@
       "max_density": 152.0
     },
     "alpha": {
-      "mean_tau": 0.4891447368421053,
+      "mean_tau": 0.4899122807017544,
       "min_tau": 0.2,
       "max_tau": 0.8,
       "median_density": 49.0,
@@ -444,7 +445,7 @@
       "max_density": 140.0
     },
     "beta": {
-      "mean_tau": 0.49506578947368424,
+      "mean_tau": 0.49539473684210533,
       "min_tau": 0.15,
       "max_tau": 0.8,
       "median_density": 50.0,

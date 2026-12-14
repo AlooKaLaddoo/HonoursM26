@@ -1,7 +1,11 @@
 """
-Phase 8: Export Tables T1 through T6 (CSV & Markdown formats).
+Phase 8: Export Tables T1 through T6 and the condensed manuscript Table 1 (CSV & Markdown formats).
 Compiles results from all preceding phases into publication-ready tables:
-  - Table T1: Global Summary (26 features; each metric as mean +/- SD, median [95% CI], p and FDR q across features)
+  - Table 1 (manuscript): one row per feature, grouped as weighted broadband, binary broadband and band-limited;
+    point estimates of U_1, U_2, Delta U, W_1 - O_1, W_2 - O_2, I_diff and mean accuracy, FDR-significant values
+    marked. Condensed from Table T1, which keeps the CIs, p and q (Supplementary Table S3)
+  - Table T1: Global Summary (26 features; each metric as mean +/- SD, median [95% CI], p and FDR q across features),
+    including the odd/even sensitivity of W_s - O_s (Step 3 item 5)
   - Table T1b: Interval and age correlations of Step 6 item 2 (rho with 95% CI, p and q), and the individually
     reported infants sub-NORB00064 and sub-NORB00069
   - Table T2: Element Results (3,230 element-level evaluations across features)
@@ -40,6 +44,7 @@ if __package__ is None or __package__ == "":
     )
     from analysis_pipeline.utils import (
         build_binary_network,
+        epoch_windows,
         get_edge_hemisphere_pair,
         get_node_hemisphere,
         load_annotations,
@@ -59,6 +64,7 @@ else:
     )
     from .utils import (
         build_binary_network,
+        epoch_windows,
         get_edge_hemisphere_pair,
         get_node_hemisphere,
         load_annotations,
@@ -146,10 +152,58 @@ def get_electrode_3d_distances_dict():
     return dist_map
 
 
+def feature_group(meta: dict) -> str:
+    """Table 1 grouping: weighted broadband, binary broadband, or band-limited (delta, theta, alpha, beta)."""
+    if meta["band"] != "broadband":
+        return "Band-limited"
+    return "Weighted broadband" if meta["network"] == "weighted" else "Binary broadband"
+
+
+def export_manuscript_table_1(df_t1: pd.DataFrame, u_res: dict, w_res: dict, i_res: dict, dev_res: dict):
+    """
+    Manuscript Table 1, condensed from Table T1: one row per feature with the point estimates of U_1, U_2, Delta U,
+    W_1 - O_1, W_2 - O_2, I_diff (Jaccard units) and mean identification accuracy (%, chance 1/19). Values with FDR
+    q < 0.05 are marked. The q-values are read from Table T1, so both tables always agree.
+    """
+    q = df_t1.set_index("Feature ID")
+    chance = 100.0 / len(SUBJECT_IDS)
+    # (column title, value getter, format, Table T1 q column)
+    columns = [
+        ("U_1", lambda f: u_res[f]["ses-1"]["U_global"], ".3f", "U_1 q"),
+        ("U_2", lambda f: u_res[f]["ses-2"]["U_global"], ".3f", "U_2 q"),
+        ("Delta U", lambda f: dev_res[f]["delta_U_global"], "+.3f", "Delta U q"),
+        ("W_1 - O_1", lambda f: w_res[f]["ses-1"]["diff_within_global"], "+.3f", "W_1 - O_1 q"),
+        ("W_2 - O_2", lambda f: w_res[f]["ses-2"]["diff_within_global"], "+.3f", "W_2 - O_2 q"),
+        ("I_diff", lambda f: i_res[f]["I_diff"], "+.3f", "I_diff q"),
+        (f"Mean accuracy (%, chance {chance:.1f})", lambda f: i_res[f]["acc_mean"], ".1f", "Acc Mean q"),
+    ]
+    rows_md, rows_csv = [], []
+    for fid, meta in FEATURE_DEFS.items():
+        base = {"Group": feature_group(meta), "Feature ID": fid, "Feature": meta["name"].replace("_", " ")}
+        row_md, row_csv = dict(base), dict(base)
+        for title, get, spec, q_col in columns:
+            text = f"{get(fid):{spec}}"
+            sig = q.loc[fid, q_col] < 0.05
+            row_md[title] = f"**{text}**" if sig else text
+            row_csv[title] = f"{text}*" if sig else text
+        rows_md.append(row_md)
+        rows_csv.append(row_csv)
+    group_order = ["Weighted broadband", "Binary broadband", "Band-limited"]
+    df_md = pd.DataFrame(rows_md).sort_values("Group", key=lambda g: g.map(group_order.index), kind="stable")
+    df_csv = pd.DataFrame(rows_csv).loc[df_md.index]
+    note = (f"Point estimates: U_s and Delta U over the 171 infant pairs, W_s - O_s and I_diff over the 19 infants "
+            f"(Jaccard units); mean of forward and backward 1-NN identification accuracy (chance 1/{len(SUBJECT_IDS)} "
+            f"= {chance:.1f}%). Marked values (bold here, * in the CSV): FDR q < 0.05 across the 26 feature sets. "
+            f"Confidence intervals, raw p and q values: Table T1 (Supplementary Table S3).")
+    df_csv.to_csv(TABLES_DIR / "Table_1_Main_Condensed.csv", index=False)
+    (TABLES_DIR / "Table_1_Main_Condensed.md").write_text(df_to_markdown(df_md) + "\n\n" + note + "\n")
+    print(f" -> Table 1 (manuscript) saved: {TABLES_DIR / 'Table_1_Main_Condensed.csv'} (.csv & .md)")
+
+
 def export_all_tables():
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     print("=" * 80)
-    print("PHASE 8: COMPILING & EXPORTING TABLES T1 THROUGH T6")
+    print("PHASE 8: COMPILING & EXPORTING TABLES T1 THROUGH T6 AND THE MANUSCRIPT TABLE 1")
     print("=" * 80)
     
     # Load results databases
@@ -229,6 +283,12 @@ def export_all_tables():
             row[f"W_{s} - O_{s} Mean ± SD (19 infants)"] = f"{ws['diff_within_global']:+.4f} ± {db['sd']:.4f}"
             row[f"W_{s} - O_{s} Median [95% CI]"] = f"{db['median']:+.4f} {fmt_ci(db['ci_95'], '+.4f')}"
             row[f"W_{s} - O_{s} p"] = ws["diff_within_p"]
+            # Odd/even sensitivity (Step 3 item 5): the same contrast with epoch k paired with k + 1
+            oe = ws["odd_even_sensitivity"]
+            oeb = oe["diff_within_bootstrap"]
+            row[f"W_{s} - O_{s} odd/even Mean ± SD (19 infants)"] = f"{oe['diff_within_global']:+.4f} ± {oeb['sd']:.4f}"
+            row[f"W_{s} - O_{s} odd/even Median [95% CI]"] = f"{oeb['median']:+.4f} {fmt_ci(oeb['ci_95'], '+.4f')}"
+            row[f"W_{s} - O_{s} odd/even p"] = oe["diff_within_p"]
         # Identifiability (SD over the 19 diagonal cells, the 342 off-diagonal cells, and the 19 idiff(a))
         ib = ident["bootstrap"]
         row["I_self Mean ± SD (19 infants)"] = f"{ident['I_self']:.4f} ± {np.nanstd(np.diag(M)):.4f}"
@@ -264,6 +324,13 @@ def export_all_tables():
     df_t1.to_csv(TABLES_DIR / "Table_T1_Global_Summary.csv", index=False)
     (TABLES_DIR / "Table_T1_Global_Summary.md").write_text(df_to_markdown(df_t1))
     print(f" -> Table T1 saved: {TABLES_DIR / 'Table_T1_Global_Summary.csv'} (.csv & .md)")
+
+    # ------------------------------------------------------------------
+    # TABLE 1 (MANUSCRIPT): CONDENSED GLOBAL SUMMARY (26 rows)
+    # ------------------------------------------------------------------
+    # Point estimates only (the recording-level means of Table T1), grouped by network; a value is marked when its
+    # FDR q across the 26 feature sets (from Table T1) is below 0.05: bold in the .md, "*" in the .csv
+    export_manuscript_table_1(df_t1, u_res, w_res, i_res, dev_res)
 
     # ------------------------------------------------------------------
     # TABLE T1b: INTERVAL AND AGE CORRELATIONS (26 rows, Step 6 item 2)
@@ -438,17 +505,11 @@ def export_all_tables():
             ages_days[ses] = float(scans["age_acq_time"].iloc[0]) * 365.25
             ann_df = load_annotations(subj, ses)
             annotated[ses] = len(ann_df) if ann_df is not None else 0
-            # Usable epochs: annotated windows that lie inside the recording (same rule as segment_eeg_from_annotations)
+            # Usable epochs: eyes-closed windows at least 2.56 s long that lie inside the recording (utils.epoch_windows,
+            # the rule Phase 1 uses to cut the epochs)
             edf_path = DATASET_PATH / subj / ses / "eeg" / f"{subj}_{ses}_task-EEG_eeg.edf"
             raw = mne.io.read_raw_edf(edf_path, preload=False, verbose=False)
-            sfreq, n_times = float(raw.info["sfreq"]), raw.n_times
-            if ann_df is None:
-                usable[ses] = 0
-            else:
-                onsets = ann_df["onset"].to_numpy(dtype=np.float64)
-                starts = (onsets * sfreq).astype(int)
-                ends = ((onsets + ann_df["duration"].to_numpy(dtype=np.float64)) * sfreq).astype(int)
-                usable[ses] = int(np.sum((starts >= 0) & (starts <= ends) & (ends <= n_times)))
+            usable[ses] = 0 if ann_df is None else len(epoch_windows(ann_df, float(raw.info["sfreq"]), raw.n_times))
         gap_days = ages_days["ses-2"] - ages_days["ses-1"]
         
         if subj in TWIN_IDS:
@@ -552,7 +613,7 @@ def export_all_tables():
     print(f" -> Table T6 saved: {TABLES_DIR / 'Table_T6_Sibling_Analysis.csv'} (.csv & .md)")
     
     print("=" * 80)
-    print("ALL TABLES T1 THROUGH T6 SUCCESSFULLY EXPORTED TO tables/ DIRECTORY!")
+    print("ALL TABLES (T1 THROUGH T6 AND THE MANUSCRIPT TABLE 1) SUCCESSFULLY EXPORTED TO tables/ DIRECTORY!")
     print("=" * 80)
 
 

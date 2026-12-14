@@ -1,19 +1,34 @@
 """
 Verification script: compares the extracted feature tensors against the exact calculations
 and logic from the original Jupyter notebooks in weighted/, binary/, and spectralBandSpecificConnectivity/.
+Two deliberate departures, both following the pipeline: the correlation matrices are computed from the EDF epochs cut
+to 2.56 s (not read from the legacy CSVs, which used the full annotated windows), and the weighted graphs have no
+self-loops (the notebooks kept the 1.0 diagonal as self-loops). Run from the project root:  PYTHONPATH=. .venv/bin/python legacyCode/verify_tensors_against_notebooks.py
 """
+from functools import lru_cache
+
+import mne
+import networkx as nx
 import numpy as np
 import pandas as pd
-import networkx as nx
-from pathlib import Path
 
 from analysis_pipeline.config import (
-    SUBJECT_IDS, SESSIONS, N_EPOCHS, NODE_LABELS, EDGE_LABELS,
-    CORR_MATRICES_DIR, OUTPUT_TENSORS_DIR, FREQUENCY_BANDS
+    SUBJECT_IDS, SESSIONS, NODE_LABELS, EDGE_LABELS, CHANNELS, DATASET_PATH, OUTPUT_TENSORS_DIR
 )
 from analysis_pipeline.utils import (
-    build_binary_network, extract_band_matrices
+    build_binary_network, extract_band_matrices, load_annotations, segment_eeg_from_annotations
 )
+
+
+@lru_cache(maxsize=None)
+def epoch_correlations(subj: str, ses: str) -> list:
+    """|r| matrices of the first 12 epochs of one recording, each the first 2.56 s of its annotated window, as in
+    Phase 1 (the legacy correlation CSVs used the full annotated windows, some of them longer than 2.56 s)."""
+    raw = mne.io.read_raw_edf(DATASET_PATH / subj / ses / "eeg" / f"{subj}_{ses}_task-EEG_eeg.edf", preload=True, verbose=False)
+    raw.pick(CHANNELS)
+    segments = segment_eeg_from_annotations(raw, load_annotations(subj, ses))[:12]
+    return [pd.DataFrame(np.abs(np.corrcoef(seg)), index=CHANNELS, columns=CHANNELS) for seg in segments]
+
 
 def verify_all_features():
     print("=" * 80)
@@ -55,13 +70,15 @@ def verify_all_features():
         for subj in test_subjs:
             sub_idx = SUBJECT_IDS.index(subj)
             for ses_idx, ses in enumerate(SESSIONS):
-                csv_files = sorted((CORR_MATRICES_DIR / subj / ses).glob("*.csv"))
                 for ep_idx in test_epochs:
-                    df = pd.read_csv(csv_files[ep_idx], index_col=0)
+                    df = epoch_correlations(subj, ses)[ep_idx]
                     
                     if not is_binary:
-                        # Exact weighted notebook logic: G from df directly
+                        # Weighted notebook logic: G from df directly, but without the self-loops of the 1.0
+                        # diagonal, which the pipeline drops (utils.compute_all_broadband_features). The notebooks kept
+                        # them, which adds 2 to every node strength and inflates the edge count E of edge closeness.
                         G = nx.from_pandas_adjacency(df)
+                        G.remove_edges_from(list(nx.selfloop_edges(G)))
                         for u, v, d in G.edges(data=True):
                             w = d.get("weight", 0.0)
                             d["distance"] = 1.0 / w if w > 0 else np.inf

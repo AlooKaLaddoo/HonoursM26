@@ -128,7 +128,6 @@ def run_identifiability(n_permutations: int = N_PERMUTATIONS, seed: int = SEED):
 
         # Save M matrix to disk
         np.save(OUTPUT_TENSORS_DIR / f"M_mat_{fid}.npy", M)
-        np.save(OUTPUT_TENSORS_DIR / f"M_{fid}.npy", M)
         np.save(OUTPUT_TENSORS_DIR / f"M_elem_{fid}.npy", M_elem)
 
         # 2. Global Identifiability (Jaccard units, Step 7.5)

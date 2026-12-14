@@ -7,7 +7,8 @@ Generates vector PDFs and 300 DPI PNGs in figures/, following the furtherAnalysi
     marker shape for within- vs between-region, Step 5a classes from the FDR-corrected tests
   - Figure 4: Scalp maps: nodes coloured by I_diff(e); edges drawn only where I_diff(e) is FDR-significant
   - Figure 5: Delta U per feature with CI; self(a) against inter-session interval, NORB00064 and NORB00069 labelled
-  - Figure 6: Variance partition stacked bars per feature, averaged over elements and by region
+  - Figure 6: Variance partition stacked bars per feature, averaged over elements; the f01 region-pair breakdown and
+    every modelled feature by region are supplementary
   - Figure 7: Element heatmaps for ses-1 and ses-2, rows sorted by |Delta age|, colour scale fixed at 0-1,
     hemispheric category shown with midline labelled "M"
   - Sibling figure: per feature and session, the distribution of pair similarities with the sibling pair and the
@@ -16,6 +17,9 @@ Generates vector PDFs and 300 DPI PNGs in figures/, following the furtherAnalysi
     similarities J above 0.30, 0.50, 0.75 and 0.90 per region (nodes) or region pair (edges), stacked by hemisphere
 Every number written on a figure is read from the results; nothing is typed in by hand. Figures shown for a few
 key features have a supplement covering all 26 features (a grid or a multi-page PDF).
+Figures carry no "Figure N" title: the manuscript numbers them and the legends (figures/FIGURES_EXPLAINED.md) say
+what is plotted. Multi-panel figures get bold panel letters (A, B, ...); the 26-panel supplements are labelled by
+feature instead, and each page of a multi-page supplement keeps the feature name at the top.
 """
 import importlib
 import json
@@ -94,7 +98,7 @@ GROUP_COLORS = {
 HEMI_CATEGORIES = {"node": ["L", "R", "M"], "edge": ["L-L", "R-R", "L-R", "L-M", "R-M", "M-M"]}
 TWIN_IDS = ("sub-NORB00086", "sub-NORB00087")
 SHORT_GAP_IDS = ("sub-NORB00064", "sub-NORB00069")
-KEY_FIDS = ["f01", "f04", "f06", "f10", "f13", "f24"]
+KEY_FIDS = ["f01", "f04", "f06", "f10", "f21", "f24"]  # f21 (theta) is the feature Results 3.3 discusses
 IDIFF_LABEL = r"$I_{\mathrm{diff}}$"
 IDIFF_E_LABEL = r"$I_{\mathrm{diff}}(e)$"
 
@@ -107,6 +111,12 @@ def save_figure(fig, stem: str):
     fig.savefig(FIGURES_DIR / f"{stem}.pdf", dpi=300, bbox_inches="tight")
     fig.savefig(FIGURES_DIR / f"{stem}.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
+
+
+def panel_letter(ax, letter: str, fontsize: float = 18):
+    """Bold panel letter just outside the top-left corner of an axes."""
+    ax.annotate(letter, xy=(0, 1), xycoords="axes fraction", xytext=(-28, 8), textcoords="offset points",
+                ha="right", va="bottom", fontsize=fontsize, fontweight="bold")
 
 
 def global_q(results: dict, p_key: str, q_key: str) -> dict:
@@ -187,10 +197,9 @@ def generate_figure_1(i_res, short_subjs):
     print("[1/9] Generating Figure 1: Identifiability Matrices M...")
     q_idiff = global_q(i_res, "p_idiff", "q_idiff")
     fig, axes = plt.subplots(2, 3, figsize=(18, 12))
-    for ax, fid in zip(axes.flat, KEY_FIDS):
+    for letter, ax, fid in zip("ABCDEF", axes.flat, KEY_FIDS):
         matrix_panel(fig, ax, fid, i_res, q_idiff, short_subjs, fontsize=10)
-    fig.suptitle(r"Figure 1: Identifiability Matrices $M$ (rows: ses-1, columns: ses-2, same infant order)" + "\n"
-                 + "Cyan boxes: the same infant at both sessions (diagonal)", fontsize=14, fontweight="bold", y=0.99)
+        panel_letter(ax, letter)
     fig.tight_layout()
     save_figure(fig, "Figure_1_Identifiability_Matrices")
 
@@ -201,7 +210,6 @@ def generate_figure_1(i_res, short_subjs):
             matrix_panel(fig26, ax, all_fids[idx], i_res, q_idiff, short_subjs, fontsize=8)
         else:
             ax.axis("off")
-    fig26.suptitle(r"Figure 1 (Supplementary): Identifiability Matrices $M$ for All 26 Feature Sets", fontsize=16, fontweight="bold")
     fig26.tight_layout()
     save_figure(fig26, "Figure_1_Supplementary_All_26_Matrices")
 
@@ -240,8 +248,6 @@ def generate_figure_2(u_res, w_res, i_res):
     pad = 0.03 * (hi - lo)
     ax.set_xlim(lo - pad, hi + pad)
     ax.set_xlabel("Weighted Jaccard S (estimate with 95% infant bootstrap CI)", fontsize=11, fontweight="bold")
-    ax.set_title("Figure 2: Within-session (W), between-infant (U) and cross-session (I_self, I_others) similarity per feature",
-                 fontsize=12, fontweight="bold", pad=12)
     ax.grid(axis="x", linestyle="--", alpha=0.6)
     ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=True, facecolor="white", edgecolor="#cccccc", fontsize=10)
     fig.tight_layout()
@@ -305,10 +311,9 @@ def generate_figure_3(u_res, i_res, tax_res):
     """Figure 3: Universality-individuality plane (Step 5a), key features and all 26 features."""
     print("[3/9] Generating Figure 3: Universality-Individuality Planes...")
     fig, axes = plt.subplots(2, 2, figsize=(16, 14))
-    for ax, fid in zip(axes.flat, ["f01", "f06", "f10", "f24"]):
+    for letter, ax, fid in zip("ABCD", axes.flat, ["f01", "f06", "f10", "f24"]):
         plane_panel(ax, fid, u_res, i_res, tax_res)
-    fig.suptitle("Figure 3: Universality-Individuality Plane (Step 5a)\nClasses from the FDR-corrected tests, not from the position in the plane",
-                 fontsize=14, fontweight="bold", y=0.99)
+        panel_letter(ax, letter)
     fig.tight_layout()
     add_plane_legends(fig)
     save_figure(fig, "Figure_3_Universality_Individuality_Plane")
@@ -320,7 +325,6 @@ def generate_figure_3(u_res, i_res, tax_res):
             plane_panel(ax, all_fids[idx], u_res, i_res, tax_res, fontsize=8, marker_size=14)
         else:
             ax.axis("off")
-    fig26.suptitle("Figure 3 (Supplementary): Universality-Individuality Plane for All 26 Feature Sets", fontsize=16, fontweight="bold")
     fig26.tight_layout()
     add_plane_legends(fig26)
     save_figure(fig26, "Figure_3_Supplementary_All_26_Planes")
@@ -381,10 +385,9 @@ def generate_figure_4(i_res):
     """Figure 4: Scalp maps of I_diff(e), key features and all 26 features."""
     print("[4/9] Generating Figure 4: Scalp Maps of I_diff(e)...")
     fig, axes = plt.subplots(2, 2, figsize=(14, 15))
-    for ax, fid in zip(axes.flat, ["f06", "f04", "f20", "f12"]):
+    for letter, ax, fid in zip("ABCD", axes.flat, ["f06", "f04", "f20", "f12"]):
         scalp_panel(fig, ax, fid, i_res)
-    fig.suptitle("Figure 4: Scalp Maps of Individuality " + IDIFF_E_LABEL + "\nNodes coloured by value; edges drawn only where FDR-significant",
-                 fontsize=14, fontweight="bold", y=0.99)
+        panel_letter(ax, letter)
     fig.tight_layout()
     save_figure(fig, "Figure_4_Topography_Hubs_Fingerprints")
 
@@ -395,7 +398,6 @@ def generate_figure_4(i_res):
             scalp_panel(fig26, ax, all_fids[idx], i_res, fontsize=9)
         else:
             ax.axis("off")
-    fig26.suptitle("Figure 4 (Supplementary): Scalp Maps of " + IDIFF_E_LABEL + " for All 26 Feature Sets", fontsize=16, fontweight="bold")
     fig26.tight_layout()
     save_figure(fig26, "Figure_4_Supplementary_All_26_Scalp_Maps")
 
@@ -421,7 +423,8 @@ def generate_figure_5(dev_res, ages_days):
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels([feature_title(f) for f in all_fids], fontsize=8.5)
     ax1.set_xlabel(r"$\Delta U = U_2 - U_1$ (with 95% infant bootstrap CI)", fontsize=10, fontweight="bold")
-    ax1.set_title(r"A. Change in universality $\Delta U$", fontsize=11, fontweight="bold")
+    ax1.set_title(r"Change in universality $\Delta U$", fontsize=11, fontweight="bold")
+    panel_letter(ax1, "A")
     ax1.legend(handles=[
         Line2D([], [], marker="o", linestyle="", color="#2ca02c", label=r"$\Delta U > 0$, q < 0.05"),
         Line2D([], [], marker="o", linestyle="", color="#d62728", label=r"$\Delta U < 0$, q < 0.05"),
@@ -449,12 +452,12 @@ def generate_figure_5(dev_res, ages_days):
     ci_text = f" [{corr['ci_95'][0]:+.3f}, {corr['ci_95'][1]:+.3f}]" if "ci_95" in corr else ""
     ax2.set_xlabel("Inter-session interval (days)", fontsize=10, fontweight="bold")
     ax2.set_ylabel(f"self(a) = M[a, a] ({feature_title(fid_target)})", fontsize=10, fontweight="bold")
-    ax2.set_title("B. Self-similarity against the inter-session interval\n"
+    panel_letter(ax2, "B")
+    ax2.set_title("Self-similarity against the inter-session interval\n"
                   + rf"Spearman $\rho = {corr['rho']:+.3f}${ci_text} (permutation p = {corr['p']:.4f}{q_text})", fontsize=11, fontweight="bold")
     ax2.grid(True, linestyle=":", alpha=0.5)
     ax2.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#cccccc", fontsize=9.5)
 
-    fig.suptitle("Figure 5: Development Between Sessions", fontsize=14, fontweight="bold", y=0.99)
     fig.tight_layout()
     save_figure(fig, "Figure_5_Developmental_Interval_Scatter")
 
@@ -500,27 +503,32 @@ def region_breakdown(fid, var_res):
 
 
 def generate_figure_6(var_res):
-    """Figure 6: Variance partition stacked bars per feature, averaged over elements and by region (Step 5b)."""
+    """
+    Figure 6: Variance partition stacked bars per feature, averaged over elements (Step 5b). Supplementary: the
+    region-pair breakdown of f01 (formerly panel B) and every modelled feature by region or region pair.
+    Bars show means, because the mean trait, session and epoch shares add up to 100% and medians do not.
+    """
     print("[6/9] Generating Figure 6: Variance Partition Stacked Bars...")
     valid_fids = [f for f in FEATURE_DEFS if not var_res[f]["elements"][0]["skipped"]]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(18, 10))
+    fig, ax1 = plt.subplots(figsize=(10, 10))
     names, props = [], []
     for fid in valid_fids:
         mean, n = variance_means(var_res[fid]["elements"], [True] * len(var_res[fid]["elements"]))
         names.append(f"{feature_title(fid)} ({n}/{len(var_res[fid]['elements'])} fits)")
         props.append(mean)
     stacked_bars(ax1, names, props, fontsize=8.5)
-    ax1.set_title("A. Mean over the elements of each feature\n(converged fits only; binary adjacency skipped)", fontsize=11, fontweight="bold")
     ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=3, frameon=True, facecolor="white", edgecolor="#cccccc", fontsize=9)
-
-    reg_names, reg_props = region_breakdown("f01", var_res)
-    stacked_bars(ax2, reg_names, reg_props)
-    ax2.set_title(f"B. By region pair: {feature_title('f01')}\n(converged fits only)", fontsize=11, fontweight="bold")
-
-    fig.suptitle("Figure 6: Variance Partition: Infant (Trait) vs Session vs Epoch (State)", fontsize=14, fontweight="bold", y=0.99)
     fig.tight_layout()
     save_figure(fig, "Figure_6_Variance_Partition_Stacked")
+
+    fig_b, ax2 = plt.subplots(figsize=(9, 8))
+    reg_names, reg_props = region_breakdown("f01", var_res)
+    stacked_bars(ax2, reg_names, reg_props)
+    ax2.set_title(feature_title("f01"), fontsize=11, fontweight="bold")
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=3, frameon=True, facecolor="white", edgecolor="#cccccc", fontsize=9)
+    fig_b.tight_layout()
+    save_figure(fig_b, "Figure_6_Supplementary_Regions_f01")
 
     n_cols = 4
     n_rows = int(np.ceil(len(valid_fids) / n_cols))
@@ -535,9 +543,7 @@ def generate_figure_6(var_res):
             ax.axis("off")
     handles, labels = axes_r.flat[0].get_legend_handles_labels()
     fig_r.legend(handles, labels, loc="lower center", ncol=3, fontsize=11, bbox_to_anchor=(0.5, -0.02))
-    fig_r.suptitle("Figure 6 (Supplementary): Variance Partition by Region (Nodes) or Region Pair (Edges), Converged Fits Only",
-                   fontsize=16, fontweight="bold")
-    fig_r.tight_layout(rect=(0, 0.02, 1, 0.98))
+    fig_r.tight_layout(rect=(0, 0.02, 1, 1))
     save_figure(fig_r, "Figure_6_Supplementary_Regions_All_Features")
 
 
@@ -545,10 +551,11 @@ def generate_figure_6(var_res):
 # Figure 7: element heatmaps sorted by |Delta age|
 # ----------------------------------------------------------------------------------------------
 
-def heatmap_figure(fid, ages_days):
+def heatmap_figure(fid, ages_days, page_title: bool = False):
     """
-    Element heatmaps of J for every infant pair at ses-1 and ses-2, rows sorted by |Delta age| (smallest first),
-    colour scale fixed at 0-1. A strip above each heatmap gives each column's hemispheric category; "M" is midline.
+    Element heatmaps of J for every infant pair at ses-1 (A) and ses-2 (B), rows sorted by |Delta age| (smallest
+    first), colour scale fixed at 0-1. A strip above each heatmap gives each column's hemispheric category; "M" is
+    midline. page_title=True writes the feature name at the top, for the pages of the multi-page supplement.
     """
     ftype = FEATURE_DEFS[fid]["type"]
     labels, groups, _within, _order = element_info(fid)
@@ -561,7 +568,7 @@ def heatmap_figure(fid, ages_days):
 
     fig, axes = plt.subplots(1, 2, figsize=(20, 12))
     images = []
-    for ax, ses in zip(axes, SESSIONS):
+    for letter, ax, ses in zip("AB", axes, SESSIONS):
         J = np.load(OUTPUT_TENSORS_DIR / f"J_pair_{fid}_{ses}.npy")
         dage = np.array([abs(ages_days[SUBJECT_IDS[i]][ses] - ages_days[SUBJECT_IDS[j]][ses]) for i, j in zip(p_idx, q_idx)])
         order_rows = np.argsort(dage, kind="stable")
@@ -594,14 +601,15 @@ def heatmap_figure(fid, ages_days):
             for x, c in enumerate(hemi_category(fid)):
                 strip.text(x, 0, c, ha="center", va="center", fontsize=8, fontweight="bold")
         strip.set_title(f"{ses}", fontsize=12, fontweight="bold")
-    fig.tight_layout(rect=(0, 0.06, 1, 0.93))
+        panel_letter(strip, letter)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.95 if page_title else 1))
     fig.legend(handles=[patches.Patch(color=cat_cmap(i), label=c) for i, c in enumerate(categories)],
                loc="lower left", bbox_to_anchor=(0.01, -0.04), ncol=len(categories), fontsize=10,
                title="Strip above each heatmap: hemispheric category of the column (L left, R right, M midline)")
     cbar = fig.colorbar(images[-1], ax=list(axes), orientation="horizontal", fraction=0.04, pad=0.08, shrink=0.6)
     cbar.set_label("Weighted Jaccard J (fixed scale 0 to 1)", fontsize=10, fontweight="bold")
-    fig.suptitle(f"Figure 7: Element Similarity J for Every Infant Pair, {feature_title(fid)}\n"
-                 r"Rows sorted by age difference $|\Delta\mathrm{age}|$ at that session", fontsize=14, fontweight="bold", y=0.99)
+    if page_title:
+        fig.suptitle(feature_title(fid), fontsize=14, fontweight="bold", y=0.99)
     return fig
 
 
@@ -611,7 +619,7 @@ def generate_figure_7(ages_days):
     save_figure(heatmap_figure("f01", ages_days), "Figure_7_Ordered_Element_Heatmaps")
     with PdfPages(FIGURES_DIR / "Figure_7_Supplementary_All_26_Heatmaps.pdf") as pdf:
         for fid in FEATURE_DEFS:
-            fig = heatmap_figure(fid, ages_days)
+            fig = heatmap_figure(fid, ages_days, page_title=True)
             pdf.savefig(fig, bbox_inches="tight")
             plt.close(fig)
 
@@ -620,10 +628,11 @@ def generate_figure_7(ages_days):
 # Sibling figure
 # ----------------------------------------------------------------------------------------------
 
-def sibling_figure(fid, twin_res, ages_days):
+def sibling_figure(fid, twin_res, ages_days, page_title: bool = False):
     """
-    Distribution of the pair similarities S at each session, with the sibling pair and the two matched comparison
-    sets (Step 6 sibling item 2) marked: pairs involving infant 86 or 87, and non-sibling pairs with |Delta age| <= 7 days.
+    Distribution of the pair similarities S at ses-1 (A) and ses-2 (B), with the sibling pair and the two matched
+    comparison sets (Step 6 sibling item 2) marked: pairs involving infant 86 or 87, and non-sibling pairs with
+    |Delta age| <= 7 days. page_title=True writes the feature name at the top, for the multi-page supplement.
     """
     n = len(SUBJECT_IDS)
     p_idx, q_idx = np.triu_indices(n, k=1)
@@ -647,9 +656,10 @@ def sibling_figure(fid, twin_res, ages_days):
         ax.axvline(twin_val, color="red", linewidth=2.5, linestyle="--", label=f"Sibling pair: {twin_val:.3f} (percentile rank {rank:.1f})")
         ax.set_xlabel(f"Recording similarity S ({feature_title(fid)})", fontsize=10, fontweight="bold")
         ax.set_title(f"{ses}", fontsize=11, fontweight="bold")
+        panel_letter(ax, "AB"[s - 1])
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), frameon=True, facecolor="white", edgecolor="#cccccc", fontsize=8.5)
-    fig.suptitle(f"Sibling Figure: Pair Similarities with the Sibling Pair and Matched Pairs Marked, {feature_title(fid)}",
-                 fontsize=13, fontweight="bold")
+    if page_title:
+        fig.suptitle(feature_title(fid), fontsize=13, fontweight="bold")
     fig.tight_layout()
     return fig
 
@@ -660,7 +670,7 @@ def generate_sibling_figure(twin_res, ages_days):
     save_figure(sibling_figure("f01", twin_res, ages_days), "Figure_7_Supplementary_Twin_Distributions")
     with PdfPages(FIGURES_DIR / "Figure_7_Supplementary_Twin_Distributions_All_26.pdf") as pdf:
         for fid in FEATURE_DEFS:
-            fig = sibling_figure(fid, twin_res, ages_days)
+            fig = sibling_figure(fid, twin_res, ages_days, page_title=True)
             pdf.savefig(fig, bbox_inches="tight")
             plt.close(fig)
 
@@ -723,10 +733,11 @@ def threshold_panel(ax, fid, J, thresholds, fontsize=9, label_min=2.0, vertical=
     ax.grid(axis="y", linestyle=":", alpha=0.5)
 
 
-def threshold_figure(fid):
+def threshold_figure(fid, page_title: bool = False):
     """
     For each session, the percentage of the element similarities J (every infant pair x element of a region or region
-    pair) above 0.75 and 0.90 (top) and above 0.50 and 0.30 (bottom), stacked by hemispheric category.
+    pair) above 0.75 and 0.90 (top) and above 0.50 and 0.30 (bottom), stacked by hemispheric category. Panels A-D
+    run row by row. page_title=True writes the feature name at the top, for the pages of the multi-page supplement.
     """
     categories = HEMI_CATEGORIES[FEATURE_DEFS[fid]["type"]]
     fig, axes = plt.subplots(2, 2, figsize=(28, 14), sharey=True)
@@ -737,16 +748,15 @@ def threshold_figure(fid):
         for row, thresholds in enumerate(THRESHOLD_PAIRS):
             ax = axes[row, col]
             threshold_panel(ax, fid, J, thresholds)
+            panel_letter(ax, "ABCD"[2 * row + col])
             ax.set_title(f"{ses}: J > {thresholds[0]:.2f} (left bar) and J > {thresholds[1]:.2f} (right bar){undefined_text}",
                          fontsize=11, fontweight="bold")
-    fig.tight_layout(rect=(0, 0.05, 1, 0.94))
+    fig.tight_layout(rect=(0, 0.05, 1, 0.96 if page_title else 1))
     fig.legend(handles=[patches.Patch(color=plt.get_cmap("Set2")(i), label=c) for i, c in enumerate(categories)],
                loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=len(categories), fontsize=10,
                title="Hemispheric category (L left, R right, M midline); segments add up to the bar total written on top")
-    fig.suptitle(f"Figure 7 (Supplementary): Share of Element Similarities J Above a Threshold, {feature_title(fid)}\n"
-                 f"Each bar: all {len(SUBJECT_IDS) * (len(SUBJECT_IDS) - 1) // 2} infant pairs x the elements of that "
-                 f"{'region' if FEATURE_DEFS[fid]['type'] == 'node' else 'region pair'} (n elements below each label)",
-                 fontsize=14, fontweight="bold", y=0.99)
+    if page_title:
+        fig.suptitle(feature_title(fid), fontsize=14, fontweight="bold", y=0.99)
     return fig
 
 
@@ -801,7 +811,7 @@ def generate_threshold_figure():
     save_figure(threshold_figure("f01"), "Figure_7_Supplementary_Threshold_Bars")
     with PdfPages(FIGURES_DIR / "Figure_7_Supplementary_Threshold_Bars_All_26.pdf") as pdf:
         for fid in FEATURE_DEFS:
-            fig = threshold_figure(fid)
+            fig = threshold_figure(fid, page_title=True)
             pdf.savefig(fig, bbox_inches="tight")
             plt.close(fig)
     generate_threshold_grid_figure()

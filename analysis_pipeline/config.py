@@ -8,9 +8,6 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATASET_PATH = BASE_DIR / "Infants_data"
 DERIVATIVES_PATH = DATASET_PATH / "derivatives" / "NeuronicEEG"
-CORR_MATRICES_DIR = BASE_DIR / "correlation_matrices_segment_wise_absolute"
-if not CORR_MATRICES_DIR.exists() and (BASE_DIR / "legacyCode" / "correlation_matrices_segment_wise_absolute").exists():
-    CORR_MATRICES_DIR = BASE_DIR / "legacyCode" / "correlation_matrices_segment_wise_absolute"
 OUTPUT_TENSORS_DIR = BASE_DIR / "processed_tensors"
 TABLES_DIR = BASE_DIR / "tables"
 FIGURES_DIR = BASE_DIR / "figures"
@@ -26,6 +23,9 @@ SUBJECT_IDS = [
 
 SESSIONS = ["ses-1", "ses-2"]
 N_EPOCHS = 12
+# Every epoch is the first 2.56 s of an annotated eyes-closed window (512 samples at 200 Hz); longer windows are cut,
+# shorter ones are not used (utils.epoch_windows)
+EPOCH_SECONDS = 2.56
 
 # One random seed for every bootstrap and permutation step (Step 0 item 8); every results file records it
 SEED = 42

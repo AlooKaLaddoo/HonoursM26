@@ -2,7 +2,9 @@
 
 This folder holds the numbers the pipeline calculates along the way. Each phase saves its results here, and later phases (and the tables and figures) load them back. This means you can rerun a later step without redoing everything before it.
 
-There are **426 files**: 416 NumPy arrays (`.npy`), 9 JSON files and this README.
+There are **400 files**: 390 NumPy arrays (`.npy`), 9 JSON files and this README.
+
+**Status (25 November 2026):** `X_*.npy` and `metadata.json` were rebuilt with every epoch cut to 2.56 s; all other files here are from 2 November and were computed from the previous tensors. Rerun from phase 2 to update them.
 
 Every bootstrap and permutation test uses the one random seed `SEED = 42` in `analysis_pipeline/config.py`, and 200,000 permutations or infant resamples (`N_PERMUTATIONS`). Each results file records both (`seed`, `n_permutations`).
 
@@ -41,8 +43,7 @@ res["f01"]["I_diff"]                                        # results are groupe
 | `O_elem_{fid}_{ses}.npy` | 52 | `(19, n)` | Phase 3 | The comparison baseline: each infant compared with **everyone else**. |
 | `diff_within_elem_{fid}_{ses}.npy` | 52 | `(19, n)` | Phase 3 | `W_elem` minus `O_elem`: how much more each infant looks like themselves than like others. |
 | `within_session_results.json` | 1 | – | Phase 3 | Summary of the within-recording results. |
-| `M_{fid}.npy` | 26 | `(19, 19)` | Phase 4 | Similarity of every infant at 3 months to every infant at 6 months. |
-| `M_mat_{fid}.npy` | 26 | `(19, 19)` | Phase 4 | An exact copy of `M_{fid}.npy`, kept under both names. |
+| `M_mat_{fid}.npy` | 26 | `(19, 19)` | Phase 4 | Similarity of every infant at 3 months to every infant at 6 months. |
 | `M_elem_{fid}.npy` | 26 | `(19, 19, n)` | Phase 4 | The same 3-month vs. 6-month comparison, broken down element by element. |
 | `identifiability_results.json` | 1 | – | Phase 4 | Identifiability results (can we recognise each infant across sessions?). |
 | `taxonomy_results.json` | 1 | – | Phase 5 | Which elements are shared, personal, both or neither. |
@@ -90,9 +91,9 @@ Each recording's 12 epochs are split in half: epochs 1–6 and epochs 7–12.
 
 All three have shape `(19, n)`: one row per infant, one column per element. The sensitivity split (odd epochs against even epochs) is summarised in `within_session_results.json` only.
 
-### `M`, `M_mat`, `M_elem`: 3 months vs. 6 months (phase 4)
+### `M_mat`, `M_elem`: 3 months vs. 6 months (phase 4)
 
-- **`M_{fid}.npy`** (and its copy **`M_mat_{fid}.npy`**), shape `(19, 19)`. Rows are infants at `ses-1`, columns are infants at `ses-2`. `M[a, b]` is how similar infant `a` at 3 months is to infant `b` at 6 months.
+- **`M_mat_{fid}.npy`**, shape `(19, 19)`. Rows are infants at `ses-1`, columns are infants at `ses-2`. `M[a, b]` is how similar infant `a` at 3 months is to infant `b` at 6 months.
   - **Diagonal** (`M[a, a]`): an infant compared with their own later self.
   - **Everything else**: an infant compared with somebody else.
 - **`M_elem_{fid}.npy`**, shape `(19, 19, n)`: the same grid, but with a separate score for each element.
@@ -115,7 +116,7 @@ Every p-value from a bootstrap is two-sided; every "95% CI" is the 2.5th to 97.5
 
 | File | Main contents |
 | :--- | :--- |
-| `metadata.json` | `cohort` (the 19 infant IDs, sessions, number of epochs), `elements` (electrode and pair names), `features` (name, type, size, band for each feature), `tau_density_summary` (threshold and edge-count summary for the broadband binary networks). The current code also writes `frequency_band_summaries` (the same summary for each frequency band), but the saved file predates that and doesn't have it yet. |
+| `metadata.json` | `cohort` (the 19 infant IDs, sessions, number of epochs, epoch length `epoch_seconds` = 2.56), `elements` (electrode and pair names), `features` (name, type, size, band for each feature), `tau_density_summary` (threshold and edge-count summary for the broadband binary networks), and `frequency_band_summaries` (the same summary for each frequency band: delta, theta, alpha, beta). |
 | `universality_results.json` | For each session: the overall score `U_global`, its p-value and bootstrap confidence interval, per-element scores `U_elem` with p-values and FDR-corrected q-values, and per-infant scores. By brain region: `regions` (the column order of `J_region`), `regional_U` with its SD over the pairs (`regional_U_SD_pairs`), bootstrap median and 95% CI. `developmental_shift` holds the change from session 1 to 2: `delta_U_global` with its CI and p-value, and per element `delta_U_elem` with its CI, p- and q-values (`delta_U_elem_ci_95`, `delta_U_elem_p`, `delta_U_elem_q`). |
 | `within_session_results.json` | For each session: `W` (self), `O` (others) and their difference (`diff_within`), each as an overall score with a bootstrap interval, per element, and per infant. The difference is tested against 0 overall (`diff_within_p`) and per element (`diff_within_elem_p`, `diff_within_elem_q`, `diff_within_elem_ci_95`). `odd_even_sensitivity` repeats all of this with odd epochs paired with the even epoch right after them, instead of the first half against the second. |
 | `identifiability_results.json` | `I_self`, `I_others`, `I_diff` (in Jaccard units) and its p-value; identification accuracy in % (`acc_forward`: 3→6 months, `acc_backward`: 6→3 months, `acc_mean`), each with a p-value and its q-value across the 26 features; bootstrap medians and intervals; per-element values with p- and q-values; per-infant values. |

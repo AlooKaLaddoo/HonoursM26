@@ -115,7 +115,6 @@ DWPLI_FEATURES = {
 }
 # Check 8: binary features rebuilt from the weighted network they are thresholded from
 FIXED_DENSITY_SOURCES = {"broadband": "f01", "delta": "f19", "theta": "f21", "alpha": "f23", "beta": "f25"}
-EPOCH_SECONDS = 2.56
 TWIN_IDS = ("sub-NORB00086", "sub-NORB00087")
 METRICS = ["U_1", "U_2", "I_diff", "acc_forward", "acc_backward", "acc_mean"]
 CLASSES = ["Universal", "Individual", "Universal and Individual", "Neither"]
@@ -311,8 +310,7 @@ def dwpli_recording(subj: str, ses: str) -> dict:
     raw, ann_df = _load_recording(subj, ses, None)
     sfreq = float(raw.info["sfreq"])
     segments = segment_eeg_from_annotations(raw, ann_df, label="eyes_closed")[:N_EPOCHS]
-    n_samples = min(int(round(EPOCH_SECONDS * sfreq)), min(seg.shape[1] for seg in segments))
-    data = np.stack([seg[:, :n_samples] for seg in segments])  # (12, 19, n_samples)
+    data = np.stack(segments)  # (12, 19, 512): every epoch is 2.56 s long (utils.epoch_windows)
     ch_idx = {ch: i for i, ch in enumerate(CHANNELS)}
     out = {}
     for fid, (fmin, fmax) in DWPLI_FEATURES.items():

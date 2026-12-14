@@ -210,7 +210,7 @@ The *cohort* is the group of infants studied. *Bookkeeping* means keeping track 
 
 The raw dataset (in `Infants_data/`) contains 103 infants, and 22 of them were recorded at both sessions (`ses-1` and `ses-2`).
 
-Step 0 keeps only infants who have at least $K = 12$ usable epochs in **both** sessions. A usable epoch is a 2.56-second window that experts have marked ("annotated") as artifact-free and that was recorded while the infant's eyes were closed. Three of the 22 infants fail this rule:
+Step 0 keeps only infants who have at least $K = 12$ usable epochs in **both** sessions. A usable epoch is a window that experts have marked ("annotated") as artifact-free, that was recorded while the infant's eyes were closed, that is at least 2.56 seconds long and that lies inside the recording; its first 2.56 seconds are used. Three of the 22 infants fail this rule:
 
 * `sub-NORB00074`: excluded (only 1 window at `ses-1`).
 * `sub-NORB00085`: excluded (only 8 windows at `ses-1`).
@@ -227,7 +227,7 @@ Two counts are used throughout the analysis:
 * **Pairs of infants within a session:** $\binom{19}{2} = 171$. From 19 infants you can form $19 \times 18 / 2 = 171$ different pairs, counting each pair once.
 * **Cross-session identifiability matrix $M$** (Phase 4): a $19 \times 19$ table with the `ses-1` recordings as rows and the `ses-2` recordings as columns. It holds $19$ self pairs (the same infant at both visits, on the diagonal) and $342$ cross-subject pairs (two different infants, $19 \times 18$). Here order matters, because infant $a$ at `ses-1` with infant $b$ at `ses-2` is a different comparison from $b$ at `ses-1` with $a$ at `ses-2`. That is why there are 342 rather than 171.
 
-How to read the table: ages are in months (mo) at each visit; the *inter-session gap* is the time between the two visits; the *Epochs* columns give how many usable windows were annotated in each session (only the first 12 are used); *Singleton* means the infant is not a twin. The ages were checked against the dataset's `scans.tsv` files, which give age in years (multiplied by 12 here); all 19 rows match. In three recordings the *Epochs* count includes one annotated window that runs past the end of the recording and cannot be used: `sub-NORB00079` `ses-1` (14 usable), and `sub-NORB00087` `ses-1` and `ses-2` (19 usable each). This does not affect who is included.
+How to read the table: ages are in months (mo) at each visit; the *inter-session gap* is the time between the two visits; the *Epochs* columns give how many usable windows were annotated in each session (only the first 12 are used); *Singleton* means the infant is not a twin. The ages were checked against the dataset's `scans.tsv` files, which give age in years (multiplied by 12 here); all 19 rows match. In three recordings the *Epochs* count includes annotated windows that cannot be used: `sub-NORB00079` `ses-1` and `sub-NORB00087` `ses-1` each have one window that runs past the end of the recording (14 and 19 usable), and `sub-NORB00087` `ses-2` has one such window plus four windows of 2.53 s, shorter than 2.56 s (15 usable). None of these is among the first 12 windows, so this does not affect who is included or which windows are used.
 
 | Participant ID | Sex | Age `ses-1` (mo) | Age `ses-2` (mo) | Inter-session Gap (mo) | Epochs `ses-1` | Epochs `ses-2` | Note / Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -253,19 +253,19 @@ How to read the table: ages are in months (mo) at each visit; the *inter-session
 
 The exported `Table_T5_Bookkeeping.csv` holds the same information with ages and the interval in days (as the specification asks), and lists annotated and usable epochs separately.
 
-**GCC threshold bookkeeping (Table T5b, Step 0, item 5).** For every binary network built with the GCC rule (12 windows × 19 infants = 228 networks per session and family), the threshold $\tau_c$ and the number of links kept (density = links / 171):
+**GCC threshold bookkeeping (Table T5b, Step 0, item 5).** For every binary network built with the GCC rule (12 windows × 19 infants = 228 networks per session and family), the threshold $\tau_c$ and the number of links kept (density = links / 171), from the feature tensors rebuilt with 2.56-second epochs on 25 November 2026 (`08_export_tables.gcc_threshold_bookkeeping`):
 
 | Network | Session | $\tau_c$ min / median / max | Links min / median / max | Density min / median / max |
 | :--- | :---: | :---: | :---: | :---: |
 | Broadband | `ses-1` | 0.25 / 0.50 / 0.90 | 29 / 59 / 145 | 0.170 / 0.345 / 0.848 |
 | Broadband | `ses-2` | 0.25 / 0.55 / 0.90 | 27 / 57.5 / 145 | 0.158 / 0.336 / 0.848 |
-| Delta | `ses-1` | 0.20 / 0.50 / 0.90 | 28 / 61 / 137 | 0.164 / 0.357 / 0.801 |
+| Delta | `ses-1` | 0.20 / 0.50 / 0.90 | 28 / 62 / 137 | 0.164 / 0.363 / 0.801 |
 | Delta | `ses-2` | 0.20 / 0.60 / 0.90 | 30 / 57.5 / 127 | 0.175 / 0.336 / 0.743 |
-| Theta | `ses-1` | 0.25 / 0.50 / 0.80 | 32 / 57 / 152 | 0.187 / 0.333 / 0.889 |
-| Theta | `ses-2` | 0.30 / 0.55 / 0.80 | 27 / 56.5 / 121 | 0.158 / 0.330 / 0.708 |
+| Theta | `ses-1` | 0.25 / 0.50 / 0.80 | 32 / 58 / 152 | 0.187 / 0.339 / 0.889 |
+| Theta | `ses-2` | 0.30 / 0.55 / 0.80 | 27 / 57 / 121 | 0.158 / 0.333 / 0.708 |
 | Alpha | `ses-1` | 0.20 / 0.50 / 0.70 | 28 / 50 / 135 | 0.164 / 0.292 / 0.790 |
 | Alpha | `ses-2` | 0.25 / 0.50 / 0.80 | 26 / 46 / 140 | 0.152 / 0.269 / 0.819 |
-| Beta | `ses-1` | 0.15 / 0.50 / 0.80 | 27 / 57 / 154 | 0.158 / 0.333 / 0.901 |
+| Beta | `ses-1` | 0.15 / 0.50 / 0.80 | 27 / 56.5 / 154 | 0.158 / 0.330 / 0.901 |
 | Beta | `ses-2` | 0.25 / 0.45 / 0.75 | 27 / 45.5 / 133 | 0.158 / 0.266 / 0.778 |
 
 ---
@@ -376,7 +376,8 @@ Take two lists of non-negative numbers, $x_1$ and $x_2$ (written $x_1, x_2 \ge 0
    * If all pairs for an element are `NaN`, then $J(e) = \text{NaN}$. The fraction of undefined comparisons is tracked and reported for every element in Table T2.
    * The older ("legacy") rule, $0/0 \to 0$, which counts a joint absence as complete disagreement, is tested separately as Step 8 sensitivity check 1. So both rules are run: `NaN` in the main analysis, $0/0 \to 0$ in check 1.
    * **How often this happens.** 0/0 cases only occur in features that contain zeros. In `ses-1`, the average share of element comparisons that are 0/0 is about 50% for the binary edge features (f10, f12, f14, f16, f18, f20, f22, f24, f26: from 49% to 57%), 25% for f02, 20% for f03 and 8% for f11, and 0% for all other features. These comparisons are left out of the element averages ($J(e)$, $U_s(e)$, $W_s(a, e)$, $I_{\text{diff}}(e)$), and their share is reported per element in Table T2.
-   * **Open decision.** The supervisor recalls deciding that $0/0 = 0$ should be the main rule, for physiological reasons; the code currently uses `NaN` as the main rule. Switching would change all element-level results for the features listed above (Section 8).
+   * **Decision: `NaN` is the main rule.** If an element is absent from both recordings (for example a link that neither binary network kept), there is nothing to compare, so the comparison is left out rather than scored as complete disagreement. The supervisor had earlier preferred $0/0 = 0$ on physiological grounds; that rule is still reported as Step 8 check 1. `zero_rule_comparison/README.md` compares every result under both rules: the recording-level results ($U$, $\Delta U$, $W - O$, $I_{\text{diff}}$, accuracy) are the same under both, apart from a change below 0.0001 in f02, while element-level results of the binary and betweenness features do change.
+   * **Caveat of this rule.** For a rarely kept link, $J(e)$ can rest on only one or two defined window pairs and so be extreme (0 or 1). The share of 0/0 comparisons is reported per element in Table T2, so such elements can be spotted.
 
 2. **Recording-level weighted Jaccard $S$:**
    This compares two whole windows at once, using all elements together. For an epoch pair $(k_1, k_2)$, meaning window $k_1$ of recording $R_1$ and window $k_2$ of recording $R_2$:
@@ -445,12 +446,12 @@ flowchart TD
 
 * **Goal:** build the 26 feature tensors $X_f \in \mathbb{R}^{19 \times 2 \times 12 \times n}$ (Section 3) and save them as intermediate files in `processed_tensors/`.
 * **How it is done:**
-  1. Load the precomputed absolute correlation matrices for `ses-1` and `ses-2` from `correlation_matrices_segment_wise_absolute/` (kept in `legacyCode/`). Each file is a 19 × 19 table of $\lvert r_{ij} \rvert$ values for one window. These files were created earlier from the raw recordings, using the same annotated windows.
+  1. Load each raw recording (EDF file) for `ses-1` and `ses-2`, keep the 19 electrodes, and cut out the first 12 epochs: each epoch is the **first 2.56 seconds** (512 samples at 200 Hz) of an annotated eyes-closed window. Windows annotated longer than 2.56 s are cut to 2.56 s; windows shorter than 2.56 s are not used. For each epoch, compute the 19 × 19 table of $\lvert r_{ij} \rvert$ values. (Until 25 November 2026 these tables were read from `legacyCode/correlation_matrices_segment_wise_absolute/`, which used the full annotated windows; in `sub-NORB00089` and `sub-NORB00103` `ses-1` those are up to 4.43 s and 5.415 s long.)
   2. Apply GCC thresholding (Section 3.2) to each window to obtain the binary adjacency $A_{ij}$. For each window, the critical threshold $\tau_c$ and the number of links kept are saved (the number of links is stored under the name "density").
   3. Compute the graph centrality measures (node and edge betweenness, strength, eigenvector and closeness) with `networkx`, a Python library for networks.
-  4. For the 8 frequency-band features, load the raw recordings (EDF files) for both sessions, filter them to delta, theta, alpha and beta, compute the Pearson $\lvert r \rvert$ for each window, and binarize it with the GCC threshold.
+  4. For the 8 frequency-band features, filter the same recordings to delta, theta, alpha and beta, cut out the same 2.56-second epochs, compute the Pearson $\lvert r \rvert$ for each epoch, and binarize it with the GCC threshold.
 
-     **Filtering is done on the entire recording, not window by window.** Each continuous recording is band-pass filtered as a whole (zero-phase FIR filter, `mne` `filter`), and only then are the first 12 annotated windows cut out. Filtering each short 2.56-second window on its own would distort its beginning and end (edge effects); filtering the whole signal first avoids this. (Reference to the manuscript to be added.)
+     **Filtering is done on the entire recording, not window by window.** Each continuous recording is band-pass filtered as a whole (zero-phase FIR filter, `mne` `filter`), and only then are the first 12 epochs cut out. Filtering each short 2.56-second window on its own would distort its beginning and end (edge effects); filtering the whole signal first avoids this. (Reference to the manuscript to be added.)
 
 ---
 
@@ -766,7 +767,8 @@ The checks:
 
 ### 6.1 Tables
 
-* **Table T1 (Global Summary):** 26 rows, one per feature set. Columns: $U_1, U_2, \Delta U, W_1, W_2, W_1 - O_1, W_2 - O_2, I_{\text{self}}, I_{\text{others}}, I_{\text{diff}}$, accuracy (forward, backward and their mean), and the Mantel $\rho$ for `ses-1` and `ses-2`. Where the analysis provides them, each is reported as:
+* **Table 1 (manuscript, condensed from Table T1):** 26 rows, one per feature set, grouped as weighted broadband, binary broadband and band-limited. Point estimates of $U_1, U_2, \Delta U, W_1 - O_1, W_2 - O_2, I_{\text{diff}}$ and the mean identification accuracy (chance $1/19 = 5.3\%$); a value is bold (`*` in the CSV) when its FDR q across the 26 feature sets, read from Table T1, is below 0.05. CIs, p and q stay in Table T1 (Supplementary Table S3). File: `Table_1_Main_Condensed`.
+* **Table T1 (Global Summary):** 26 rows, one per feature set. Columns: $U_1, U_2, \Delta U, W_1, W_2, W_1 - O_1, W_2 - O_2, I_{\text{self}}, I_{\text{others}}, I_{\text{diff}}$, accuracy (forward, backward and their mean), the Mantel $\rho$ for `ses-1` and `ses-2`, and the odd/even sensitivity of $W_s - O_s$ (Phase 3, item 5). Where the analysis provides them, each is reported as:
   * mean $\pm$ SD, with the column name saying what the SD is taken over (171 pairs for $U_s$ and $\Delta U$, 19 infants for $W_s$, $W_s - O_s$, $I_{\text{self}}$ and $I_{\text{diff}}$, 342 off-diagonal cells for $I_{\text{others}}$);
   * median [95% CI] from the infant bootstrap; for the Mantel $\rho$, the observed $\rho$ [95% CI];
   * the raw p-value and its FDR q-value across the 26 feature sets, computed in `08_export_tables.py` from the p-values. The tests: the element-shuffle null for $U_s$, the paired bootstrap for $\Delta U$, the two-sided bootstrap test of $W_s - O_s$ against 0 (Phase 3), the column permutation for $I_{\text{diff}}$, each accuracy and the mean accuracy, and the Mantel test.
@@ -790,14 +792,14 @@ The checks:
 
 ### 6.2 Figures (Vector PDF Format)
 
-Vector PDFs stay sharp at any zoom; PNG copies are saved as well. Every number written on a figure is read from the results, and titles describe what is plotted rather than a conclusion. Where a figure shows a few key features, a supplementary file covers all 26 (a grid, or a multi-page PDF with one feature per page). `figures/README.md` lists every file.
+Vector PDFs stay sharp at any zoom; PNG copies are saved as well. Every number written on a figure is read from the results, and titles describe what is plotted rather than a conclusion. Figures carry no "Figure N" title (the manuscript numbers them and the legends describe them); multi-panel figures have bold panel letters. Where a figure shows a few key features, a supplementary file covers all 26 (a grid, or a multi-page PDF with one feature per page). `figures/README.md` lists every file.
 
-* **Figure 1:** heatmaps (colour-coded grids) of the $19 \times 19$ identifiability matrix $M$ (rows: `ses-1`, columns: `ses-2`, infants in the same order, with the diagonal, the same-infant cells, highlighted), each with its own colour scale and colour bar. Six key features in the main figure, all 26 in the supplement; titles give $I_{\text{diff}}$ with its FDR q and the identification accuracy.
+* **Figure 1:** heatmaps (colour-coded grids) of the $19 \times 19$ identifiability matrix $M$ (rows: `ses-1`, columns: `ses-2`, infants in the same order, with the diagonal, the same-infant cells, highlighted), each with its own colour scale and colour bar. Six key features in the main figure (f01, f04, f06, f10, f21, f24), all 26 in the supplement; titles give $I_{\text{diff}}$ with its FDR q and the identification accuracy.
 * **Figure 2:** for every feature, $U_1, U_2, W_1, W_2, I_{\text{self}}, I_{\text{others}}$ side by side, each as its estimate with a line showing its 95% infant bootstrap CI.
 * **Figure 3:** the universality–individuality plane of Phase 5a, one point per element at $x = U(e)$, $y = I_{\text{diff}}(e)$. Points are coloured by region (nodes) or region pair (edges), with a circle for within-region and a triangle for between-region edges. The Phase 5a classes are shown by the marker: filled when $U(e)$ is significant at both sessions, with a black ring when $I_{\text{diff}}(e)$ is significant. They come from the FDR-corrected tests, not from where a point lies. Four key features, plus all 26 in the supplement.
 * **Figure 4:** topographical scalp maps (the head seen from above). Node features: every electrode coloured by $I_{\text{diff}}(e)$ on a scale centred on 0 (it can be negative), with FDR-significant electrodes ringed. Edge features: only the edges whose $I_{\text{diff}}(e)$ is FDR-significant ($q < 0.05$) are drawn. Four key features, plus all 26 in the supplement.
 * **Figure 5:** $\Delta U$ for each feature with its CI, coloured by whether its FDR q across features is below 0.05; and each infant's self-similarity $M[a, a]$ against the inter-session interval, labelling `00064` and `00069` with their values and giving the Spearman $\rho$ with its 95% CI, p and q.
-* **Figure 6:** stacked bar charts of the variance partition (infant / trait, session, epoch / state), averaged over each feature's elements and, in the supplement, by region or region pair for every modelled feature. Only converged fits are averaged, and the number of fits is shown.
+* **Figure 6:** stacked bar charts of the variance partition (infant / trait, session, epoch / state), averaged over each feature's elements. The bars are means, because the three mean shares add up to 100% and medians do not. Two supplements: the region-pair breakdown for f01, and the breakdown by region or region pair for every modelled feature. Only converged fits are averaged, and the number of fits is shown.
 * **Figure 7:** heatmaps of every element across all 171 infant pairs at `ses-1` and `ses-2`, with the pairs sorted by their absolute age difference $|\Delta\text{age}|$ and the colour scale fixed at 0–1. A strip above each heatmap gives each column's hemispheric category, with midline labelled "M". The twin pair is marked. f01 in the main figure, all 26 features in a multi-page supplement.
 * **Sibling figure** (Phase 6, item 4): for each feature and session, the distribution of the 171 pair similarities with the twin pair and both matched comparison sets marked. f01 in the main figure, all 26 features in a multi-page supplement.
 * **Threshold bars** (not in the plan's list; the region summary of the legacy notebooks): for each session, the percentage of the element similarities $J(e)$ (all 171 infant pairs × the elements of a region or region pair) above 0.75 and 0.90, and above 0.50 and 0.30, as grouped bars stacked by hemispheric category. Undefined (0/0) values are left out of the percentage, and the panel title says how many there are. f01 in the main figure, all 26 features in a multi-page supplement, and a four-page grid with the four weighted node features (f02, f04, f06, f08) and the same four measures on edges (f03, f05, f07, f09) side by side: one page per element type and threshold pair (0.75 and 0.90, or 0.50 and 0.30), ses-1 above ses-2, with larger text.
@@ -807,7 +809,7 @@ Vector PDFs stay sharp at any zoom; PNG copies are saved as well. Every number w
 The intermediate arrays are stored in `processed_tensors/` as `.npy` files, together with `processed_tensors/README.md`, which defines every file's axes and shape. In the names below, `f` stands for the feature ID:
 
 * `X_f.npy`, shape $(19, 2, 12, n)$: the feature tensor, e.g. `X_f01.npy`.
-* `M_f.npy`, shape $(19, 19)$: the cross-session matrix.
+* `M_mat_f.npy`, shape $(19, 19)$: the cross-session matrix.
 * `J_pair_f.npy`, shape $(171, n)$: the pair-by-element similarities, one file per feature and session (e.g. `J_pair_f01_ses-1.npy`).
 * `J_region_f.npy`, shape $(171, G)$: the pairs × regions matrix of Phase 2, item 4, one file per feature and session.
 
@@ -847,14 +849,13 @@ The intermediate arrays are stored in `processed_tensors/` as `.npy` files, toge
 
 | Topic | Status | Where |
 | :--- | :--- | :--- |
-| Main rule for $0/0$ | Code uses `NaN`; the supervisor recalls deciding $0/0 = 0$ on physiological grounds. **Decision needed.** | Section 4.1 |
 | Volume conduction check (dwPLI) | Now uses MNE-Connectivity (`wpli2_debiased`, per band). Open: dwPLI gives one network per recording ($K = 1$), and the delta band starts at about 2 Hz with 2.56-second windows; both should be stated when reporting it. | Phase 8, check 7 |
 | Average reference check | Implemented for all 26 features; the interpretation still needs review with literature backing before use. | Phase 8, check 6 |
 | Edge closeness reference | The hand-computed toy values (`tests/test_edge_closeness.py`) match the Bröhl & Lehnertz (2022) formula used here; compare them with the code of the Communications Physics paper (its Eq. 9), which is not in this repository. | Section 3.2 |
 | FDR scope | Element tests are corrected within each feature, and the global tests of Phases 4 and 6 (including $\Delta U$) across the 26 feature sets. Phases 2 and 3 do not correct their global tests themselves; Table T1 does it for every global test, so all q-values appear there. | Phase 7, Section 6.1 |
 | Same-day control (twins) | Cannot be done: the dataset has no recording dates. | Phase 6, item 4 |
-| Number of permutations | Repeat the permutation tests (Phase 6, and the other permutation tests) with 50,000, 100,000 and 2,000,000 permutations, plus intermediate values chosen from the results, and check that p-values and significance stay stable. Not run yet; the default and the reported results use 200,000, and `--permutations` sets any other number. | Phases 6 and 7 |
-| Epoch length | Two recordings (`sub-NORB00089` and `sub-NORB00103`, `ses-1`) have annotated windows longer than 2.56 s (up to 4.4 s and 5.4 s), which are used at full length. | Section 2.1, Phase 1 |
+| Saved results are out of date | The feature tensors (`X_*.npy`, `metadata.json`) were rebuilt on 25 November 2026 with every epoch cut to 2.56 s (76 of the 456 epochs changed: all 12 of `sub-NORB00089` `ses-1` and of `sub-NORB00103` `ses-1`, and 52 epochs elsewhere that had been one sample too short or too long through rounding). Every other file in `processed_tensors/`, `tables/` and `figures/` is from 2 November: it was computed from the old tensors, and before the tie tolerance `PERM_TIE_TOL` was added to the permutation tests (4 November; for example, Table T2 lists 10 significant $I_{\text{diff}}(e)$ elements where the code of that time finds 3, `zero_rule_comparison/README.md`). The numbers quoted from the results in this document are from 2 November too. A rerun from phase 2 (about 7 hours) updates everything. | Phases 2–9 |
+| Number of permutations | Repeat the permutation tests with 50,000, 100,000 and 200,000 permutations and check that p-values and significance stay stable. Not run yet; the default and the reported results use 200,000, and `--permutations` sets any other number. | Phases 2, 4, 6 and 7 |
 | Alpha (and other) sub-bands | Future analysis of sub-bands such as $\alpha_1$, $\alpha_2$. | Section 3.2 |
 | Twin analysis | To be treated as a special case study; possibly its own section if the results are presentable. | Phase 6, item 4 |
 | Filtering reference | Cite the manuscript for filtering the whole recording before cutting windows. | Phase 1 |

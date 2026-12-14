@@ -1,12 +1,12 @@
 """
 Phase 1: Feature Tensor Construction (Step 1)
-Extracts all 26 feature sets for N = 19 infants across 2 sessions and K = 12 epochs.
+Extracts all 26 feature sets for N = 19 infants across 2 sessions and K = 12 epochs, built from the EDF recordings.
+Every epoch is the first 2.56 s (512 samples) of an annotated eyes-closed window (utils.epoch_windows).
 Outputs:
   - processed_tensors/X_f01.npy ... X_f26.npy  (shape: 19 x 2 x 12 x n)
   - processed_tensors/metadata.json
 """
 import json
-import re
 import sys
 import time
 from pathlib import Path
@@ -22,11 +22,10 @@ if __package__ is None or __package__ == "":
     if str(project_root) not in sys.path:
         sys.path.insert(0, str(project_root))
     from analysis_pipeline.config import (
-        BASE_DIR,
         CHANNELS,
-        CORR_MATRICES_DIR,
         DATASET_PATH,
         EDGE_LABELS,
+        EPOCH_SECONDS,
         FEATURE_DEFS,
         FREQUENCY_BANDS,
         N_EPOCHS,
@@ -40,14 +39,14 @@ if __package__ is None or __package__ == "":
         extract_band_matrices,
         extract_matrix_edge_vector,
         load_annotations,
+        segment_eeg_from_annotations,
     )
 else:
     from .config import (
-        BASE_DIR,
         CHANNELS,
-        CORR_MATRICES_DIR,
         DATASET_PATH,
         EDGE_LABELS,
+        EPOCH_SECONDS,
         FEATURE_DEFS,
         FREQUENCY_BANDS,
         N_EPOCHS,
@@ -61,12 +60,8 @@ else:
         extract_band_matrices,
         extract_matrix_edge_vector,
         load_annotations,
+        segment_eeg_from_annotations,
     )
-
-def _sort_segment_key(path: Path) -> int:
-    """Sort key extracting integer segment index for strict chronological ordering."""
-    match = re.search(r"segment-(\d+)", path.name)
-    return int(match.group(1)) if match else 0
 
 def run_extraction():
     start_time = time.time()
@@ -76,93 +71,58 @@ def run_extraction():
     n_ses = len(SESSIONS)
     n_epochs = N_EPOCHS
     
-    # Resolve correlation matrices directory (root or legacyCode fallback)
-    corr_dir = CORR_MATRICES_DIR
-    if not corr_dir.exists():
-        legacy_dir = BASE_DIR / "legacyCode" / "correlation_matrices_segment_wise_absolute"
-        if legacy_dir.exists():
-            corr_dir = legacy_dir
-        else:
-            raise FileNotFoundError(
-                f"Correlation matrices directory not found at '{CORR_MATRICES_DIR}' or '{legacy_dir}'"
-            )
-
     print("=" * 70)
     print("PHASE 1: FEATURE TENSOR EXTRACTION (STEP 1)")
-    print(f"Cohort: {n_subs} infants | Sessions: {n_ses} | Epochs: {n_epochs}")
-    print(f"Correlation matrices source: {corr_dir}")
+    print(f"Cohort: {n_subs} infants | Sessions: {n_ses} | Epochs: {n_epochs} of {EPOCH_SECONDS} s")
+    print(f"Source: EDF recordings and annotations in {DATASET_PATH}")
     print("=" * 70)
-    
+
     # Initialize dictionary of tensors: shape (19, 2, 12, n)
     tensors = {}
     for fid, meta in FEATURE_DEFS.items():
         dim = meta["dim"]
         tensors[fid] = np.zeros((n_subs, n_ses, n_epochs, dim), dtype=np.float64)
-        
+
     bookkeeping_tau = []
-    
-    # -------------------------------------------------------------
-    # 1. EXTRACT BROADBAND FEATURES (f01 - f18)
-    # -------------------------------------------------------------
-    print("\n[1/2] Extracting Broadband Network Features (f01 - f18)...")
     broadband_fids = [fid for fid, meta in FEATURE_DEFS.items() if meta["band"] == "broadband"]
-    
-    for sub_idx, subj in enumerate(tqdm(SUBJECT_IDS, desc="Broadband subjects")):
-        for ses_idx, ses in enumerate(SESSIONS):
-            subj_ses_dir = corr_dir / subj / ses
-            if not subj_ses_dir.exists():
-                raise FileNotFoundError(f"Missing correlation matrices directory: {subj_ses_dir}")
-                
-            csv_files = sorted(subj_ses_dir.glob("*.csv"), key=_sort_segment_key)
-            
-            if len(csv_files) < n_epochs:
-                raise ValueError(
-                    f"Subject {subj} {ses} has only {len(csv_files)} correlation matrices (< {n_epochs}) in {subj_ses_dir}"
-                )
-                
-            for ep_idx in range(n_epochs):
-                csv_path = csv_files[ep_idx]
-                df = pd.read_csv(csv_path, index_col=0)
-                
-                features = compute_all_broadband_features(df)
-                
-                # Assign to broadband tensors
-                for fid in broadband_fids:
-                    tensors[fid][sub_idx, ses_idx, ep_idx, :] = features[fid]
-                    
-                bookkeeping_tau.append({
-                    "subject": subj, "session": ses, "epoch": ep_idx + 1,
-                    "tau_c": features["tau_c"], "density": features["density"]
-                })
-                
-    # -------------------------------------------------------------
-    # 2. EXTRACT FREQUENCY BAND FEATURES (f19 - f26)
-    # -------------------------------------------------------------
-    print("\n[2/2] Extracting Frequency Band Specific Features (f19 - f26)...")
-    
     band_feature_map = {
         "delta": ("f19", "f20"),
         "theta": ("f21", "f22"),
         "alpha": ("f23", "f24"),
         "beta":  ("f25", "f26")
     }
-    
     bookkeeping_bands = {b: [] for b in band_feature_map}
-    
-    # Iterate subjects and sessions on the outer loop to load raw EDF only once per recording (38 loads instead of 152)
-    for sub_idx, subj in enumerate(tqdm(SUBJECT_IDS, desc="Frequency band subjects")):
+
+    # One EDF load per recording: broadband features (f01 - f18) from the unfiltered epochs, then the band features
+    # (f19 - f26) from the band-filtered recording. Every epoch is the first EPOCH_SECONDS of its annotated window.
+    for sub_idx, subj in enumerate(tqdm(SUBJECT_IDS, desc="Recordings")):
         for ses_idx, ses in enumerate(SESSIONS):
             edf_path = DATASET_PATH / subj / ses / "eeg" / f"{subj}_{ses}_task-EEG_eeg.edf"
             if not edf_path.exists():
                 raise FileNotFoundError(f"Missing EDF: {edf_path}")
-                
+
             ann_df = load_annotations(subj, ses)
             if ann_df is None:
                 raise FileNotFoundError(f"Missing annotations for {subj} {ses}")
-                
+
             raw = mne.io.read_raw_edf(edf_path, preload=True, verbose=False)
             raw.pick(CHANNELS)
-            
+
+            # 1. Broadband features (f01 - f18): |r| of each unfiltered epoch
+            segments = segment_eeg_from_annotations(raw, ann_df, label="eyes_closed")
+            if len(segments) < n_epochs:
+                raise ValueError(f"Subject {subj} {ses} has only {len(segments)} usable epochs (< {n_epochs})")
+            for ep_idx, seg in enumerate(segments[:n_epochs]):
+                df = pd.DataFrame(np.abs(np.corrcoef(seg)), index=CHANNELS, columns=CHANNELS)
+                features = compute_all_broadband_features(df)
+                for fid in broadband_fids:
+                    tensors[fid][sub_idx, ses_idx, ep_idx, :] = features[fid]
+                bookkeeping_tau.append({
+                    "subject": subj, "session": ses, "epoch": ep_idx + 1,
+                    "tau_c": features["tau_c"], "density": features["density"]
+                })
+
+            # 2. Frequency band features (f19 - f26)
             for band_name, (w_fid, b_fid) in band_feature_map.items():
                 l_freq, h_freq = FREQUENCY_BANDS[band_name]
                 
@@ -208,7 +168,8 @@ def run_extraction():
             "n_subjects": n_subs,
             "subjects": SUBJECT_IDS,
             "sessions": SESSIONS,
-            "n_epochs": n_epochs
+            "n_epochs": n_epochs,
+            "epoch_seconds": EPOCH_SECONDS
         },
         "elements": {
             "n_nodes": len(NODE_LABELS),

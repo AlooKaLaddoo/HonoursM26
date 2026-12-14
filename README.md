@@ -49,6 +49,8 @@ It skips phase 1 by default, because phase 1 only rebuilds the input data, which
 
 Every random step uses the one seed `SEED = 42` in `analysis_pipeline/config.py`, so a rerun with the same settings gives exactly the same numbers. Each results file records the seed.
 
+> **Note:** the feature tensors were rebuilt on 25 November 2026 with every epoch cut to 2.56 s, but the results, tables and figures are still from 2 November: they were computed from the old tensors and before a fix to the permutation tests (4 November). Rerun from phase 2 to bring them up to date; see Section 8 of `ANALYSIS_PIPELINE.md`.
+
 To check the closeness calculations against values worked out by hand on small example networks (Step 0 of the plan):
 
 ```bash
@@ -96,7 +98,7 @@ All babies change in similar ways between 3 and 6 months. Subtracting D removes 
 | 5 | `05_taxonomy_and_variance.py` | Sorts each brain connection into "shared", "personal", "both" or "neither", and measures how much of the variation comes from the baby, the session and moment-to-moment noise. |
 | 6 | `06_developmental_and_twins.py` | Checks how results relate to age and to the time between sessions, and looks at the one twin pair in the group. |
 | 7 | `07_robustness_checks.py` | Repeats the key results with 9 different method choices, one at a time, to make sure they hold up. |
-| 8 | `08_export_tables.py` | Writes the final tables T1–T6. |
+| 8 | `08_export_tables.py` | Writes the final tables T1–T6 and the short Table 1 for the manuscript. |
 | 9 | `09_generate_figures.py` | Draws the final Figures 1–7, the twin figure and the threshold bar charts, plus supplements that cover all 26 features. |
 
 ---
@@ -118,6 +120,7 @@ HonoursM26/
 │   └── 01_…py to 09_…py            # The nine phases (see the table above)
 │
 ├── tables/                         # Final results tables (CSV, plus Markdown for most)
+│   ├── Table_1_Main_Condensed      # Manuscript Table 1: the headline estimates of Table T1, significant ones marked
 │   ├── Table_T1_Global_Summary     # Headline numbers for each of the 26 features
 │   ├── Table_T1b_Interval_Correlations # Self-similarity vs. time between visits and age, and the two short-gap infants
 │   ├── Table_T2_Element_Results    # Results for every single node and connection (3,230 rows)
@@ -140,12 +143,12 @@ HonoursM26/
 │   ├── Figure_7 …                  # Pair-by-pair similarity heatmaps, the twin check, and how often similarity passes 0.3 / 0.5 / 0.75 / 0.9 per brain region
 │   └── *_Supplementary_*           # The same figures for all 26 features (some are multi-page PDFs)
 │
-├── processed_tensors/              # Saved in-between results, so later phases can rerun quickly (426 files)
+├── processed_tensors/              # Saved in-between results, so later phases can rerun quickly (400 files)
 │   ├── README.md                   # What every file contains and its shape
 │   ├── X_*.npy                     # The 26 feature sets (output of phase 1)
 │   ├── J_pair_*, J_region_*, S_mat_*  # Baby-to-baby similarity within a session (phase 2)
 │   ├── W_elem_*, O_elem_*, diff_within_elem_*  # Within-session stability (phase 3)
-│   ├── M_*, M_mat_*, M_elem_*      # Cross-session similarity (phase 4)
+│   ├── M_mat_*, M_elem_*           # Cross-session similarity (phase 4)
 │   ├── metadata.json               # The infant list, electrode order and feature names
 │   └── *_results.json              # Summary results from each phase
 │
@@ -155,7 +158,7 @@ HonoursM26/
 ├── Infants_data/                   # The raw EEG dataset (103 infants, standard BIDS format)
 │
 └── legacyCode/                     # Older exploratory notebooks and scripts, kept for reference
-    ├── correlation_matrices_segment_wise_absolute/  # Still used: input data for phase 1 (see below)
+    ├── correlation_matrices_segment_wise_absolute/  # Old phase 1 input (full-length windows); no longer used
     ├── weighted/, binary/, spectralBandSpecificConnectivity/  # Early notebooks
     ├── verify_tensors_against_notebooks.py           # Checks the new code matches the old notebooks
     └── …                                             # Other early experiments and plots
@@ -163,8 +166,10 @@ HonoursM26/
 
 **Where phase 1 gets its data:**
 
-- Features f01–f18 (whole-signal features) are built from the correlation files in `legacyCode/correlation_matrices_segment_wise_absolute/`. This location is set by `CORR_MATRICES_DIR` in `analysis_pipeline/config.py`.
-- Features f19–f26 (frequency-band features: delta, theta, alpha, beta) are built directly from the raw recordings in `Infants_data/`.
+All 26 features are built directly from the raw recordings and annotations in `Infants_data/`. Every epoch is the first 2.56 seconds of an annotated eyes-closed window (`EPOCH_SECONDS` in `analysis_pipeline/config.py`); longer windows are cut, shorter ones are not used.
+
+- Features f01–f18 (whole-signal features) use the unfiltered epochs. Until 25 November 2026 they were read from the correlation files in `legacyCode/correlation_matrices_segment_wise_absolute/`, which use the full annotated windows (some longer than 2.56 s), so those files no longer match.
+- Features f19–f26 (frequency-band features: delta, theta, alpha, beta) filter the whole recording first, then cut the same epochs.
 
 Some local notes (`Methodology-Analysis.md`, `1-ANALYSIS_PIPELINE.md`, `furtherAnalysis.pdf`) are deliberately left out of git.
 

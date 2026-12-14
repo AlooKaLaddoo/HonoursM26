@@ -13,6 +13,7 @@ from .config import (
     DATASET_PATH,
     DERIVATIVES_PATH,
     EDGE_LABELS,
+    EPOCH_SECONDS,
     NODE_LABELS,
 )
 
@@ -237,22 +238,33 @@ def load_annotations(subject_id: str, session_id: str) -> pd.DataFrame | None:
                 pass
     return pd.DataFrame(rows, columns=["onset", "duration", "label"]) if rows else None
 
-def segment_eeg_from_annotations(raw: mne.io.BaseRaw, annotations_df: pd.DataFrame, label: str = "eyes_closed") -> list:
-    """Segment continuous raw EEG data using annotations."""
-    sfreq = float(raw.info["sfreq"])
-    data: np.ndarray = np.asarray(raw.get_data())
-    n_samples = data.shape[1]
-
+def epoch_windows(annotations_df: pd.DataFrame, sfreq: float, n_samples: int, label: str = "eyes_closed") -> list:
+    """
+    Sample ranges (start, end) of the usable epochs, in time order: every annotated window with the label that is at
+    least EPOCH_SECONDS long and lies inside the recording, cut to its first EPOCH_SECONDS (512 samples at 200 Hz).
+    Sample indices are rounded, not truncated: int(onset * sfreq) can fall one sample short through floating-point
+    error (e.g. 2952.9999...), which used to give 511- or 513-sample epochs.
+    """
+    n_epoch = round(EPOCH_SECONDS * sfreq)
     ann_labels = annotations_df["label"].fillna("").astype(str).str.lower().str.strip()
     mask = ann_labels.isin(["eyes_closed", "ojos_cerrados"]) if label == "eyes_closed" else (ann_labels == label.lower())
 
-    segments = []
-    for _, row in annotations_df[mask].iterrows():
-        start = int(row["onset"] * sfreq)
-        end = int((row["onset"] + row["duration"]) * sfreq)
-        if 0 <= start <= end <= n_samples:
-            segments.append(data[:, start:end])
-    return segments
+    windows = []
+    for onset, duration in zip(annotations_df.loc[mask, "onset"], annotations_df.loc[mask, "duration"]):
+        start = round(onset * sfreq)
+        if round(duration * sfreq) < n_epoch:
+            continue  # shorter than one epoch
+        end = start + n_epoch
+        if 0 <= start and end <= n_samples:
+            windows.append((start, end))
+    return windows
+
+
+def segment_eeg_from_annotations(raw: mne.io.BaseRaw, annotations_df: pd.DataFrame, label: str = "eyes_closed") -> list:
+    """Cut the usable epochs (epoch_windows) out of continuous raw EEG: a list of (channels, 512) arrays."""
+    data: np.ndarray = np.asarray(raw.get_data())
+    windows = epoch_windows(annotations_df, float(raw.info["sfreq"]), data.shape[1], label)
+    return [data[:, start:end] for start, end in windows]
 
 def extract_band_matrices(
     subject_id: str,
