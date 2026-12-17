@@ -11,7 +11,7 @@ for the paper:
   - one sans-serif font and plain (non-bold) axis labels throughout
 
   Figure 1  Study design (figure1_study_design.py)
-  Figure 2  Recording-level similarity: W, U and I_self / I_others in three panels sharing the feature axis
+  Figure 2  Recording-level similarity (mean +/- SD): W, U and I_self / I_others in three panels sharing the feature axis
   Figure 3  Element similarity of every infant pair, broadband weighted correlation (ses-1 above ses-2, shared edge axis)
   Figure 4  Cross-session identifiability matrices M for six features (shared infant axes)
   Figure 5  Universality-individuality plane for four features (shared U(e) axis; I_diff(e) shared within rows)
@@ -76,6 +76,11 @@ PAPER_RC = {
 }
 plt.rcParams.update(PAPER_RC)
 
+# Figure 5: electrodes (node quantities) and edges are coloured from two separate sets, so that no colour has a
+# different meaning in panel B than in panels A, C and D. Edges keep the 15 tab20 colours of the Phase 9 figures;
+# the five node colours are not among them.
+EDGE_COLORS = fig9.GROUP_COLORS["edge"]
+NODE_COLORS = {"F": "#000000", "C": "#17BECF", "T": "#BCBD22", "P": "#F2B701", "O": "#B5179E"}
 ROW_SHADE = "#F2F2F2"
 SIG_GREEN = "#1B7837"
 NS_GREY = "#8C8C8C"
@@ -111,17 +116,24 @@ def shade_rows(ax, n: int):
 def figure_2(u_res, w_res, i_res):
     fids = list(FEATURE_DEFS)
     y = np.arange(len(fids))[::-1]  # F01 at the top
-    w1 = lambda f, s: (w_res[f][s]["W_global"], w_res[f][s]["W_bootstrap"]["ci_95"])
-    u1 = lambda f, s: (u_res[f][s]["U_global"], u_res[f][s]["bootstrap"]["ci_95"])
+    # Mean +/- SD, the values of Table T1: W over the 19 infants, U over the 171 infant pairs, I_self over the 19
+    # diagonal and I_others over the 342 off-diagonal cells of M (np.nanstd, as in 08_export_tables.py)
+    msd = lambda mean, sd: (mean, (mean - sd, mean + sd))
+    w1 = lambda f, s: msd(w_res[f][s]["W_global"], w_res[f][s]["W_bootstrap"]["sd"])
+    u1 = lambda f, s: msd(u_res[f][s]["U_global"], u_res[f][s]["SD_pairs"])
+
+    def i_msd(f, which):
+        M = np.load(OUTPUT_TENSORS_DIR / f"M_mat_{f}.npy")
+        vals = np.diag(M) if which == "self" else M[~np.eye(len(M), dtype=bool)]
+        return msd(i_res[f]["I_self" if which == "self" else "I_others"], float(np.nanstd(vals)))
     panels = [
         ("Within-recording stability", "#1B7837", [
             ("$W_1$", "o", True, lambda f: w1(f, "ses-1")), ("$W_2$", "o", False, lambda f: w1(f, "ses-2"))]),
         ("Universality", "#2166AC", [
             ("$U_1$", "o", True, lambda f: u1(f, "ses-1")), ("$U_2$", "o", False, lambda f: u1(f, "ses-2"))]),
         ("Across sessions", "#B2182B", [
-            (r"$I_{\mathrm{self}}$", "^", True, lambda f: (i_res[f]["I_self"], i_res[f]["bootstrap"]["self_ci_95"])),
-            (r"$I_{\mathrm{others}}$", "v", False,
-             lambda f: (i_res[f]["I_others"], i_res[f]["bootstrap"]["others_ci_95"]))]),
+            (r"$I_{\mathrm{self}}$", "^", True, lambda f: i_msd(f, "self")),
+            (r"$I_{\mathrm{others}}$", "v", False, lambda f: i_msd(f, "others"))]),
     ]
     fig, axes = plt.subplots(1, 3, sharey=True, sharex=True, figsize=(TEXT_WIDTH, 7.4),
                              gridspec_kw={"wspace": 0.08})
@@ -265,7 +277,7 @@ def figure_5(u_res, i_res, tax_res, fids=("f01", "f06", "f10", "f24")):
         sig_u = np.array([c in ("Universal", "Universal and Individual") for c in classes])
         sig_i = np.array([c in ("Individual", "Universal and Individual") for c in classes])
         for g in order:
-            color = fig9.GROUP_COLORS[ftype][g]
+            color = (NODE_COLORS if ftype == "node" else EDGE_COLORS)[g]
             for is_within, marker in ((True, "o"), (False, "^")):
                 m = (groups == g) & (within == is_within)
                 ax.scatter(U[m & sig_u], I[m & sig_u], marker=marker, s=12, color=color, linewidths=0, zorder=3)
@@ -290,27 +302,27 @@ def figure_5(u_res, i_res, tax_res, fids=("f01", "f06", "f10", "f24")):
 
     leg_ax = fig.add_subplot(gs[2, :])
     leg_ax.axis("off")
-    region_h = [Line2D([], [], marker="o", linestyle="", markersize=4.5, color=fig9.GROUP_COLORS["node"][r], label=r)
-                for r in fig9.REGIONS]
-    pair_h = [Line2D([], [], marker="s", linestyle="", markersize=4.5, color=fig9.GROUP_COLORS["edge"][rp],
-                     label=rp.replace("-", "–")) for rp in REGION_PAIRS]
-    style_h = [
-        Line2D([], [], marker="o", linestyle="", markersize=4.5, color="#555555", label="node or within-region edge"),
+    sq = dict(marker="s", linestyle="", markersize=5)
+    region_h = [Line2D([], [], color=NODE_COLORS[r], label=r, **sq) for r in fig9.REGIONS]
+    pair_h = [Line2D([], [], color=EDGE_COLORS[rp], label=rp.replace("-", "–"), **sq) for rp in REGION_PAIRS]
+    shape_h = [
+        Line2D([], [], marker="o", linestyle="", markersize=4.5, color="#555555", label="electrode or within-region edge"),
         Line2D([], [], marker="^", linestyle="", markersize=4.5, color="#555555", label="between-region edge"),
+    ]
+    fill_h = [
         Line2D([], [], marker="o", linestyle="", markersize=4.5, color="#555555",
-               label=r"filled: $U_s(e)$ significant (both sessions)"),
-        Line2D([], [], marker="o", linestyle="", markersize=4.5, mfc="none", mec="#555555", label="open: not significant"),
-        Line2D([], [], marker="o", linestyle="", markersize=8, mfc="none", mec="black",
-               label=r"ring: $I_{\mathrm{diff}}(e)$ significant"),
+               label="filled: universal"),
+        Line2D([], [], marker="o", linestyle="", markersize=4.5, mfc="none", mec="#555555", mew=0.8,
+               label="open: not universal"),
     ]
     kw = dict(handletextpad=0.2, columnspacing=0.9, borderaxespad=0.0, alignment="left")
-    l1 = leg_ax.legend(handles=region_h, title="Node region (B)", loc="upper left", bbox_to_anchor=(0.0, 0.95),
-                       ncol=5, **kw)
-    leg_ax.add_artist(l1)
-    l2 = leg_ax.legend(handles=pair_h, title="Edge region pair (A, C, D)", loc="upper left",
-                       bbox_to_anchor=(0.0, 0.58), ncol=5, **kw)
-    leg_ax.add_artist(l2)
-    leg_ax.legend(handles=style_h, title="Markers", loc="upper right", bbox_to_anchor=(1.0, 0.95), ncol=1, **kw)
+    for handles, title, anchor, ncol in (
+            (region_h, "Colour of electrodes: region (panel B only)", (0.0, 0.97), 5),
+            (pair_h, "Colour of edges: region pair (panels A, C, D)", (0.0, 0.60), 5),
+            (shape_h, "Shape", (0.60, 0.97), 1),
+            (fill_h, "Fill", (0.60, 0.50), 1)):
+        leg_ax.add_artist(leg_ax.legend(handles=handles, title=title, loc="upper left", bbox_to_anchor=anchor,
+                                        ncol=ncol, **kw))
     save(fig, "Figure_5_Universality_Individuality_Plane")
 
 
