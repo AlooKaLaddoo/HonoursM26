@@ -1,4 +1,4 @@
-Group,Feature ID,Feature,U_1,U_2,Delta U,W_1 - O_1,W_2 - O_2,I_diff,"Mean accuracy (%, chance 5.3)"
+Group,Feature ID,Feature,C_1,C_2,Delta C,W_1 - O_1,W_2 - O_2,I_diff,"Mean accuracy (%, chance 5.3)"
 Weighted broadband,f01,broadband weighted correlation,0.611*,0.653*,+0.042*,+0.059*,+0.050*,+0.008,15.8
 Weighted broadband,f02,broadband weighted node betweenness,0.193*,0.195*,+0.002,+0.052*,+0.042*,+0.010,7.9
 Weighted broadband,f03,broadband weighted edge betweenness,0.306*,0.357*,+0.051*,+0.038*,+0.038*,+0.004,7.9

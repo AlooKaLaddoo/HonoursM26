@@ -1,4 +1,4 @@
-| Group | Feature ID | Feature | U_1 | U_2 | Delta U | W_1 - O_1 | W_2 - O_2 | I_diff | Mean accuracy (%, chance 5.3) |
+| Group | Feature ID | Feature | C_1 | C_2 | Delta C | W_1 - O_1 | W_2 - O_2 | I_diff | Mean accuracy (%, chance 5.3) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Weighted broadband | f01 | broadband weighted correlation | **0.611** | **0.653** | **+0.042** | **+0.059** | **+0.050** | +0.008 | 15.8 |
 | Weighted broadband | f02 | broadband weighted node betweenness | **0.193** | **0.195** | +0.002 | **+0.052** | **+0.042** | +0.010 | 7.9 |
@@ -27,4 +27,4 @@
 | Band-limited | f25 | beta weighted correlation | **0.617** | **0.590** | -0.027 | **+0.156** | **+0.135** | +0.017 | 5.3 |
 | Band-limited | f26 | beta binary adjacency | **0.477** | **0.520** | +0.043 | **+0.136** | **+0.105** | +0.003 | 13.2 |
 
-Point estimates: U_s and Delta U over the 171 infant pairs, W_s - O_s and I_diff over the 19 infants (Jaccard units); mean of forward and backward 1-NN identification accuracy (chance 1/19 = 5.3%). Marked values (bold here, * in the CSV): FDR q < 0.05 across the 26 feature sets. Confidence intervals, raw p and q values: Table T1 (Supplementary Table S3).
+Point estimates: C_s and Delta C over the 171 infant pairs, W_s - O_s and I_diff over the 19 infants (Jaccard units); mean of forward and backward 1-NN identification accuracy (chance 1/19 = 5.3%). Marked values (bold here, * in the CSV): FDR q < 0.05 across the 26 feature sets. Confidence intervals, raw p and q values: Table T1 (Supplementary Table S3).

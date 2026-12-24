@@ -124,7 +124,7 @@ HonoursM26/
 │   ├── Table_T1_Global_Summary     # Headline numbers for each of the 26 features
 │   ├── Table_T1b_Interval_Correlations # Self-similarity vs. time between visits and age, and the two short-gap infants
 │   ├── Table_T2_Element_Results    # Results for every single node and connection (3,230 rows)
-│   ├── Table_T2b_Regional_Universality # How similar babies are, region by region
+│   ├── Table_T2b_Regional_Commonality # How similar babies are, region by region
 │   ├── Table_T3_Variance_Partition # Baby vs. session vs. noise breakdown for each node/connection
 │   ├── Table_T4_Robustness         # Main results under each robustness check (one row per check and feature)
 │   ├── Table_T4b_Electrode_Distance # How universality and individuality relate to electrode distance

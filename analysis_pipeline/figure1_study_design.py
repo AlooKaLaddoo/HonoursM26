@@ -3,7 +3,7 @@ Figure 1 (manuscript): data-free schematic of the study design ("Results section
 
 Two recordings per infant (ses-1, ses-2), each drawn as its K annotated NREM N2 epochs (second half shaded), and the
 four comparisons drawn as arrows between recordings:
-  U_1, U_2   different infants, same session (universality)
+  C_1, C_2   different infants, same session (commonality)
   W_s, O_s   first vs second half of the same recording (within-recording stability), against the first half of
              one infant vs the second half of another (matched baseline, dashed)
   I_self     the same infant across sessions
@@ -136,12 +136,12 @@ def _draw_schematic(out_dir: Path, stem: str):
     ax.text((r["x0"] + r["x1"]) / 2, r["y0"] - 0.36, f"epochs $k = 1, \\ldots, {K}$ ({nums['epoch_s']:g} s each)",
             ha="center", va="top", fontsize=8, color=GREY)
 
-    # U_s: different infants, same session
+    # C_s: different infants, same session
     for s, side, sub in ((SESSIONS[0], "x0", "1"), (SESSIONS[1], "x1", "2")):
         ra, rb = rec[("a", s)], rec[("b", s)]
         x = ra[side] + (-0.2 if side == "x0" else 0.2)
         arrow(ax, (x, ra["y0"]), (x, rb["y1"]), both=True)
-        ax.text(x + (-0.08 if side == "x0" else 0.08), (ra["y0"] + rb["y1"]) / 2, f"$U_{sub}$",
+        ax.text(x + (-0.08 if side == "x0" else 0.08), (ra["y0"] + rb["y1"]) / 2, f"$C_{sub}$",
                 ha=("right" if side == "x0" else "left"), va="center", fontsize=10)
 
     # W_s and O_s within ses-1

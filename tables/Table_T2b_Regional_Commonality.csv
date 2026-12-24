@@ -1,4 +1,4 @@
-Feature ID,Feature Name,Session,Region,Elements,U_s(g) Mean ± SD (171 pairs),U_s(g) Median [95% CI]
+Feature ID,Feature Name,Session,Region,Elements,C_s(g) Mean ± SD (171 pairs),C_s(g) Median [95% CI]
 f01,broadband_weighted_correlation,ses-1,F-F,21,0.8245 ± 0.0558,"0.8241 [0.7947, 0.8568]"
 f01,broadband_weighted_correlation,ses-1,F-C,21,0.5909 ± 0.1162,"0.5922 [0.5191, 0.6540]"
 f01,broadband_weighted_correlation,ses-1,F-T,28,0.4694 ± 0.0341,"0.4691 [0.4551, 0.4851]"

@@ -11,11 +11,11 @@ for the paper:
   - one sans-serif font and plain (non-bold) axis labels throughout
 
   Figure 1  Study design (figure1_study_design.py)
-  Figure 2  Recording-level similarity (mean +/- SD): W, U and I_self / I_others in three panels sharing the feature axis
+  Figure 2  Recording-level similarity (marker) and the middle 95% of element similarities (bar); * FDR q < 0.05: W, C and I_self / I_others in three panels sharing the feature axis
   Figure 3  Element similarity of every infant pair, broadband weighted correlation (ses-1 above ses-2, shared edge axis)
   Figure 4  Cross-session identifiability matrices M for six features (shared infant axes)
-  Figure 5  Universality-individuality plane for four features (shared U(e) axis; I_diff(e) shared within rows)
-  Figure 6  Change in universality and self-similarity against the inter-session interval
+  Figure 5  Commonality-individuality plane for four features (shared C(e) axis; I_diff(e) shared within rows)
+  Figure 6  Change in commonality and self-similarity against the inter-session interval
   Figure 7  Variance partition
 
 Every number written on a figure is read from the results files; nothing is typed in by hand.
@@ -31,6 +31,7 @@ import numpy as np
 from matplotlib import patches
 from matplotlib.colors import ListedColormap
 from matplotlib.lines import Line2D
+from statsmodels.stats.multitest import multipletests
 
 if __package__ is None or __package__ == "":
     project_root = Path(__file__).resolve().parent.parent
@@ -103,6 +104,12 @@ def save(fig, stem: str):
     print(f"  saved {stem}")
 
 
+def star(ax, x: float, y: float):
+    """Significance star just right of the point (x, y) in data units."""
+    ax.annotate("*", xy=(x, y), xytext=(1.5, -1.8), textcoords="offset points", ha="left", va="center",
+                fontsize=9, color="black", zorder=4)
+
+
 def shade_rows(ax, n: int):
     for i in range(n):
         if i % 2 == 1:
@@ -116,37 +123,60 @@ def shade_rows(ax, n: int):
 def figure_2(u_res, w_res, i_res):
     fids = list(FEATURE_DEFS)
     y = np.arange(len(fids))[::-1]  # F01 at the top
-    # Mean +/- SD, the values of Table T1: W over the 19 infants, U over the 171 infant pairs, I_self over the 19
-    # diagonal and I_others over the 342 off-diagonal cells of M (np.nanstd, as in 08_export_tables.py)
-    msd = lambda mean, sd: (mean, (mean - sd, mean + sd))
-    w1 = lambda f, s: msd(w_res[f][s]["W_global"], w_res[f][s]["W_bootstrap"]["sd"])
-    u1 = lambda f, s: msd(u_res[f][s]["U_global"], u_res[f][s]["SD_pairs"])
+    # Marker: the recording-level value of Table T1 (W_s, C_s, I_self, I_others; whole-recording S averaged over
+    # infants or infant pairs). Bar: the range of the element-level values across the elements of the quantity
+    # (171 edges or 19 nodes), from the 2.5th to the 97.5th percentile, i.e. the middle 95% of elements
+    # (np.nanpercentile; elements with an undefined value are left out). Element-level values: W_s(e) and C_s(e)
+    # (Phases 3 and 2) and I_self(e), I_others(e) (Phase 4).
+    pct = (2.5, 97.5)
 
-    def i_msd(f, which):
-        M = np.load(OUTPUT_TENSORS_DIR / f"M_mat_{f}.npy")
-        vals = np.diag(M) if which == "self" else M[~np.eye(len(M), dtype=bool)]
-        return msd(i_res[f]["I_self" if which == "self" else "I_others"], float(np.nanstd(vals)))
+    def with_elem_range(recording_value, elem_values):
+        lo_e, hi_e = np.nanpercentile(np.asarray(elem_values, dtype=float), pct)
+        return float(recording_value), (float(lo_e), float(hi_e))
+    w1 = lambda f, s: with_elem_range(w_res[f][s]["W_global"], w_res[f][s]["W_elem"])
+    u1 = lambda f, s: with_elem_range(u_res[f][s]["U_global"], u_res[f][s]["U_elem"])
+    i_msd = lambda f, which: with_elem_range(i_res[f]["I_self" if which == "self" else "I_others"],
+                                             i_res[f]["I_self_elem" if which == "self" else "I_others_elem"])
+
+    # Significance, as in Table T1: FDR q < 0.05 across the 26 quantities (Benjamini-Hochberg) for W_s - O_s,
+    # for C_s against its permutation null and for I_diff = I_self - I_others
+    def fdr_sig(p_values):
+        return dict(zip(fids, multipletests([p_values[f] for f in fids], method="fdr_bh")[1] < 0.05))
+    w_sig = {s: fdr_sig({f: w_res[f][s]["diff_within_p"] for f in fids}) for s in SESSIONS}
+    u_sig = {s: fdr_sig({f: u_res[f][s]["p_global"] for f in fids}) for s in SESSIONS}
+    i_sig = {f: q < 0.05 for f, q in fig9.global_q(i_res, "p_idiff", "q_idiff").items()}
     panels = [
         ("Within-recording stability", "#1B7837", [
-            ("$W_1$", "o", True, lambda f: w1(f, "ses-1")), ("$W_2$", "o", False, lambda f: w1(f, "ses-2"))]),
-        ("Universality", "#2166AC", [
-            ("$U_1$", "o", True, lambda f: u1(f, "ses-1")), ("$U_2$", "o", False, lambda f: u1(f, "ses-2"))]),
+            ("$W_1$", "o", True, lambda f: w1(f, "ses-1"), w_sig["ses-1"]),
+            ("$W_2$", "o", False, lambda f: w1(f, "ses-2"), w_sig["ses-2"])], False),
+        ("Commonality", "#2166AC", [
+            ("$C_1$", "o", True, lambda f: u1(f, "ses-1"), u_sig["ses-1"]),
+            ("$C_2$", "o", False, lambda f: u1(f, "ses-2"), u_sig["ses-2"])], False),
+        # I_diff is one test of the two series together: one star per row, centred between them
         ("Across sessions", "#B2182B", [
-            (r"$I_{\mathrm{self}}$", "^", True, lambda f: i_msd(f, "self")),
-            (r"$I_{\mathrm{others}}$", "v", False, lambda f: i_msd(f, "others"))]),
+            (r"$I_{\mathrm{self}}$", "^", True, lambda f: i_msd(f, "self"), i_sig),
+            (r"$I_{\mathrm{others}}$", "v", False, lambda f: i_msd(f, "others"), i_sig)], True),
     ]
     fig, axes = plt.subplots(1, 3, sharey=True, sharex=True, figsize=(TEXT_WIDTH, 7.4),
                              gridspec_kw={"wspace": 0.08})
     lo, hi = np.inf, -np.inf
-    for ax, letter, (title, color, series) in zip(axes, "ABC", panels):
+    for ax, letter, (title, color, series, paired) in zip(axes, "ABC", panels):
         shade_rows(ax, len(fids))
-        for (label, marker, filled, get), off in zip(series, (0.17, -0.17)):
+        row_right = np.full(len(fids), -np.inf)
+        for (label, marker, filled, get, sig), off in zip(series, (0.17, -0.17)):
             for i, fid in enumerate(fids):
                 est, ci = get(fid)
                 lo, hi = min(lo, ci[0]), max(hi, ci[1])
                 ax.errorbar(est, y[i] + off, xerr=[[est - ci[0]], [ci[1] - est]], fmt=marker, markersize=3.6,
                             color=color, mfc=(color if filled else "white"), mec=color, mew=0.8, elinewidth=0.8,
                             capsize=0, label=(label if i == 0 else None), zorder=3)
+                row_right[i] = max(row_right[i], ci[1])
+                if sig[fid] and not paired:
+                    star(ax, ci[1], y[i] + off)
+        if paired:
+            for i, fid in enumerate(fids):
+                if series[0][4][fid]:
+                    star(ax, row_right[i], y[i])
         ax.set_title(title, pad=16)
         ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handletextpad=0.2, columnspacing=1.0,
                   borderaxespad=0.1)
@@ -154,11 +184,12 @@ def figure_2(u_res, w_res, i_res):
         ax.tick_params(axis="y", length=0)
         panel_letter(ax, letter, dy=1.055)
     pad = 0.03 * (hi - lo)
-    axes[0].set_xlim(lo - pad, hi + pad)
+    axes[0].set_xlim(lo - pad, hi + 2.5 * pad)  # room for the stars at the right end of the bars
     axes[0].set_ylim(-0.6, len(fids) - 0.4)
     axes[0].set_yticks(y)
     axes[0].set_yticklabels([feature_label(f) for f in fids])
-    fig.supxlabel("Weighted Jaccard similarity $S$", fontsize=8.5, y=0.045)
+    fig.supxlabel("Weighted Jaccard similarity", fontsize=8.5, y=0.045)
+    fig.text(0.99, 0.015, "Marker: recording-level $S$   Bar: 2.5–97.5th percentile of $J(e)$ across elements   * FDR q < 0.05", ha="right", va="center", fontsize=7)
     save(fig, "Figure_2_Recording_Level_Similarity")
 
 
@@ -256,7 +287,7 @@ def figure_4(i_res):
 
 
 # ----------------------------------------------------------------------------------------------
-# Figure 5: universality-individuality plane
+# Figure 5: commonality-individuality plane
 # ----------------------------------------------------------------------------------------------
 
 def figure_5(u_res, i_res, tax_res, fids=("f01", "f06", "f10", "f24")):
@@ -286,7 +317,7 @@ def figure_5(u_res, i_res, tax_res, fids=("f01", "f06", "f10", "f24")):
         ax.scatter(U[sig_i], I[sig_i], s=60, facecolors="none", edgecolors="black", linewidths=0.9, zorder=4)
         ax.axhline(0.0, color="#444444", linestyle="--", linewidth=0.6, zorder=2)
         c = tax_res[fid]["counts"]
-        ax.set_title(f"{feature_label(fid)}\nUniversal {c['Universal']}, individual {c['Individual']}, "
+        ax.set_title(f"{feature_label(fid)}\nCommon {c['Universal']}, individual {c['Individual']}, "
                      f"both {c['Universal and Individual']}, neither {c['Neither']}", fontsize=7.5)
         ax.grid(True, linestyle=":", linewidth=0.5, color="#CCCCCC")
         panel_letter(ax, letter, dx=-0.03, dy=1.1)
@@ -296,7 +327,7 @@ def figure_5(u_res, i_res, tax_res, fids=("f01", "f06", "f10", "f24")):
     for ax in (axes[1], axes[3]):
         plt.setp(ax.get_yticklabels(), visible=False)
     for ax in axes[2:]:
-        ax.set_xlabel(r"Universality $U(e)$")
+        ax.set_xlabel(r"Commonality $C(e)$")
     for ax in (axes[0], axes[2]):
         ax.set_ylabel(r"Differential identifiability $I_{\mathrm{diff}}(e)$")
 
@@ -311,9 +342,9 @@ def figure_5(u_res, i_res, tax_res, fids=("f01", "f06", "f10", "f24")):
     ]
     fill_h = [
         Line2D([], [], marker="o", linestyle="", markersize=4.5, color="#555555",
-               label="filled: universal"),
+               label="filled: common"),
         Line2D([], [], marker="o", linestyle="", markersize=4.5, mfc="none", mec="#555555", mew=0.8,
-               label="open: not universal"),
+               label="open: not common"),
     ]
     kw = dict(handletextpad=0.2, columnspacing=0.9, borderaxespad=0.0, alignment="left")
     for handles, title, anchor, ncol in (
@@ -323,7 +354,7 @@ def figure_5(u_res, i_res, tax_res, fids=("f01", "f06", "f10", "f24")):
             (fill_h, "Fill", (0.60, 0.50), 1)):
         leg_ax.add_artist(leg_ax.legend(handles=handles, title=title, loc="upper left", bbox_to_anchor=anchor,
                                         ncol=ncol, **kw))
-    save(fig, "Figure_5_Universality_Individuality_Plane")
+    save(fig, "Figure_5_Commonality_Individuality_Plane")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -348,7 +379,7 @@ def figure_6(dev_res, ages_days):
     ax1.set_yticklabels([feature_label(f) for f in fids])
     ax1.tick_params(axis="y", length=0)
     ax1.set_ylim(-0.6, len(fids) - 0.4)
-    ax1.set_xlabel(r"Change in universality $\Delta U = U_2 - U_1$")
+    ax1.set_xlabel(r"Change in commonality $\Delta C = C_2 - C_1$")
     ax1.grid(axis="x", linestyle=":", linewidth=0.5, color="#BBBBBB")
     handles = [Line2D([], [], marker="o", linestyle="", markersize=4, color=SIG_GREEN, label=r"$q < 0.05$")]
     if any(q_delta[f] < 0.05 and dev_res[f]["delta_U_global"] < 0 for f in fids):

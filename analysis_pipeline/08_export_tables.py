@@ -2,14 +2,14 @@
 Phase 8: Export Tables T1 through T6 and the condensed manuscript Table 1 (CSV & Markdown formats).
 Compiles results from all preceding phases into publication-ready tables:
   - Table 1 (manuscript): one row per feature, grouped as weighted broadband, binary broadband and band-limited;
-    point estimates of U_1, U_2, Delta U, W_1 - O_1, W_2 - O_2, I_diff and mean accuracy, FDR-significant values
+    point estimates of C_1, C_2, Delta C, W_1 - O_1, W_2 - O_2, I_diff and mean accuracy, FDR-significant values
     marked. Condensed from Table T1, which keeps the CIs, p and q (Supplementary Table S3)
   - Table T1: Global Summary (26 features; each metric as mean +/- SD, median [95% CI], p and FDR q across features),
     including the odd/even sensitivity of W_s - O_s (Step 3 item 5)
   - Table T1b: Interval and age correlations of Step 6 item 2 (rho with 95% CI, p and q), and the individually
     reported infants sub-NORB00064 and sub-NORB00069
   - Table T2: Element Results (3,230 element-level evaluations across features)
-  - Table T2b: Regional universality U_s(g) per feature, session and region / region pair (Step 2 item 4)
+  - Table T2b: Regional commonality C_s(g) per feature, session and region / region pair (Step 2 item 4)
   - Table T3: Variance Partition (Three-way LMM variance decomposition & age adjustments)
   - Table T4: Robustness & Sensitivity Checks (one row per check and feature, checks 1-8), and T4b (check 9)
   - Table T5: Cohort Bookkeeping (one row per infant: sex, ages and interval in days, epochs, twin status),
@@ -161,7 +161,7 @@ def feature_group(meta: dict) -> str:
 
 def export_manuscript_table_1(df_t1: pd.DataFrame, u_res: dict, w_res: dict, i_res: dict, dev_res: dict):
     """
-    Manuscript Table 1, condensed from Table T1: one row per feature with the point estimates of U_1, U_2, Delta U,
+    Manuscript Table 1, condensed from Table T1: one row per feature with the point estimates of C_1, C_2, Delta C,
     W_1 - O_1, W_2 - O_2, I_diff (Jaccard units) and mean identification accuracy (%, chance 1/19). Values with FDR
     q < 0.05 are marked. The q-values are read from Table T1, so both tables always agree.
     """
@@ -169,9 +169,9 @@ def export_manuscript_table_1(df_t1: pd.DataFrame, u_res: dict, w_res: dict, i_r
     chance = 100.0 / len(SUBJECT_IDS)
     # (column title, value getter, format, Table T1 q column)
     columns = [
-        ("U_1", lambda f: u_res[f]["ses-1"]["U_global"], ".3f", "U_1 q"),
-        ("U_2", lambda f: u_res[f]["ses-2"]["U_global"], ".3f", "U_2 q"),
-        ("Delta U", lambda f: dev_res[f]["delta_U_global"], "+.3f", "Delta U q"),
+        ("C_1", lambda f: u_res[f]["ses-1"]["U_global"], ".3f", "C_1 q"),
+        ("C_2", lambda f: u_res[f]["ses-2"]["U_global"], ".3f", "C_2 q"),
+        ("Delta C", lambda f: dev_res[f]["delta_U_global"], "+.3f", "Delta C q"),
         ("W_1 - O_1", lambda f: w_res[f]["ses-1"]["diff_within_global"], "+.3f", "W_1 - O_1 q"),
         ("W_2 - O_2", lambda f: w_res[f]["ses-2"]["diff_within_global"], "+.3f", "W_2 - O_2 q"),
         ("I_diff", lambda f: i_res[f]["I_diff"], "+.3f", "I_diff q"),
@@ -191,7 +191,7 @@ def export_manuscript_table_1(df_t1: pd.DataFrame, u_res: dict, w_res: dict, i_r
     group_order = ["Weighted broadband", "Binary broadband", "Band-limited"]
     df_md = pd.DataFrame(rows_md).sort_values("Group", key=lambda g: g.map(group_order.index), kind="stable")
     df_csv = pd.DataFrame(rows_csv).loc[df_md.index]
-    note = (f"Point estimates: U_s and Delta U over the 171 infant pairs, W_s - O_s and I_diff over the 19 infants "
+    note = (f"Point estimates: C_s and Delta C over the 171 infant pairs, W_s - O_s and I_diff over the 19 infants "
             f"(Jaccard units); mean of forward and backward 1-NN identification accuracy (chance 1/{len(SUBJECT_IDS)} "
             f"= {chance:.1f}%). Marked values (bold here, * in the CSV): FDR q < 0.05 across the 26 feature sets. "
             f"Confidence intervals, raw p and q values: Table T1 (Supplementary Table S3).")
@@ -262,16 +262,16 @@ def export_all_tables():
             "Type": meta["type"],
             "Dim": meta["dim"],
         }
-        # Universality U_1, U_2 (SD over the 171 infant pairs)
+        # Commonality C_1, C_2 (SD over the 171 infant pairs)
         for s in (1, 2):
             us = u[f"ses-{s}"]
-            row[f"U_{s} Mean ± SD (171 pairs)"] = f"{us['U_global']:.4f} ± {us['SD_pairs']:.4f}"
-            row[f"U_{s} Median [95% CI]"] = f"{us['bootstrap']['median']:.4f} {fmt_ci(us['bootstrap']['ci_95'])}"
-            row[f"U_{s} p"] = us["p_global"]
+            row[f"C_{s} Mean ± SD (171 pairs)"] = f"{us['U_global']:.4f} ± {us['SD_pairs']:.4f}"
+            row[f"C_{s} Median [95% CI]"] = f"{us['bootstrap']['median']:.4f} {fmt_ci(us['bootstrap']['ci_95'])}"
+            row[f"C_{s} p"] = us["p_global"]
         # Delta U (SD of S_2 - S_1 over the 171 infant pairs)
-        row["Delta U Mean ± SD (171 pairs)"] = f"{dev['delta_U_global']:+.4f} ± {np.std(delta_pairs):.4f}"
-        row["Delta U Median [95% CI]"] = f"{dev['median_delta']:+.4f} {fmt_ci(dev['ci_95'], '+.4f')}"
-        row["Delta U p"] = dev["p_value"]
+        row["Delta C Mean ± SD (171 pairs)"] = f"{dev['delta_U_global']:+.4f} ± {np.std(delta_pairs):.4f}"
+        row["Delta C Median [95% CI]"] = f"{dev['median_delta']:+.4f} {fmt_ci(dev['ci_95'], '+.4f')}"
+        row["Delta C p"] = dev["p_value"]
         # Within-session stability W_1, W_2 and within-session identifiability W - O (SD over the 19 infants);
         # p is the two-sided infant bootstrap test of W - O against 0 (Step 3 item 4)
         for s in (1, 2):
@@ -398,16 +398,16 @@ def export_all_tables():
                 "Hemisphere": hemi,
                 "Connection Type": wb_flag,
                 "Euclidean Distance (mm)": e_dist,
-                "U_1(e)": round(u["ses-1"]["U_elem"][e], 4),
-                "p_raw_U_1": round(u["ses-1"]["p_elem"][e], 6),
-                "q_fdr_U_1": round(u["ses-1"]["q_elem"][e], 6),
-                "U_2(e)": round(u["ses-2"]["U_elem"][e], 4),
-                "p_raw_U_2": round(u["ses-2"]["p_elem"][e], 6),
-                "q_fdr_U_2": round(u["ses-2"]["q_elem"][e], 6),
-                # Delta U(e) = U_2(e) - U_1(e), paired infant bootstrap (Step 6 item 1)
-                "Delta U(e)": round(shift["delta_U_elem"][e], 4),
-                "p_raw_delta_U": round(shift["delta_U_elem_p"][e], 6),
-                "q_fdr_delta_U": round(shift["delta_U_elem_q"][e], 6),
+                "C_1(e)": round(u["ses-1"]["U_elem"][e], 4),
+                "p_raw_C_1": round(u["ses-1"]["p_elem"][e], 6),
+                "q_fdr_C_1": round(u["ses-1"]["q_elem"][e], 6),
+                "C_2(e)": round(u["ses-2"]["U_elem"][e], 4),
+                "p_raw_C_2": round(u["ses-2"]["p_elem"][e], 6),
+                "q_fdr_C_2": round(u["ses-2"]["q_elem"][e], 6),
+                # Delta C(e) = C_2(e) - C_1(e), paired infant bootstrap (Step 6 item 1)
+                "Delta C(e)": round(shift["delta_U_elem"][e], 4),
+                "p_raw_delta_C": round(shift["delta_U_elem_p"][e], 6),
+                "q_fdr_delta_C": round(shift["delta_U_elem_q"][e], 6),
                 "W_1(e)": round(w["ses-1"]["W_elem"][e], 4),
                 "W_2(e)": round(w["ses-2"]["W_elem"][e], 4),
             }
@@ -421,7 +421,7 @@ def export_all_tables():
                 "I_diff(e)": round(ident["I_diff_elem"][e], 4),
                 "p_raw_idiff": round(ident["p_elem"][e], 6),
                 "q_fdr_idiff": round(ident["q_elem"][e], 6),
-                "Taxonomy Class": tax["classes"][e],
+                "Taxonomy Class": tax["classes"][e].replace("Universal", "Common"),  # paper term: commonality
                 "Undefined (0/0) Frac ses-1": round(u["ses-1"]["undef_frac"][e], 4),
                 "Undefined (0/0) Frac ses-2": round(u["ses-2"]["undef_frac"][e], 4)
             })
@@ -431,9 +431,9 @@ def export_all_tables():
     print(f" -> Table T2 saved: {TABLES_DIR / 'Table_T2_Element_Results.csv'} (3,230 element evaluations)")
 
     # ------------------------------------------------------------------
-    # TABLE T2b: REGIONAL UNIVERSALITY (feature x session x region, Step 2 item 4)
+    # TABLE T2b: REGIONAL COMMONALITY (feature x session x region, Step 2 item 4)
     # ------------------------------------------------------------------
-    # U_s(g) is the column mean of the pairs x regions matrix of J; SD over the 171 infant pairs, median and
+    # C_s(g) is the column mean of the pairs x regions matrix of J; SD over the 171 infant pairs, median and
     # 95% CI from the infant pair bootstrap (Step 7.2 item 1)
     region_sizes = df_t2.groupby(["Feature ID", "Region"]).size()
     t2b_rows = []
@@ -447,12 +447,12 @@ def export_all_tables():
                     "Session": ses,
                     "Region": g,
                     "Elements": int(region_sizes[(fid, g)]),
-                    "U_s(g) Mean ± SD (171 pairs)": f"{us['regional_U'][g]:.4f} ± {us['regional_U_SD_pairs'][g]:.4f}",
-                    "U_s(g) Median [95% CI]": f"{us['regional_U_median'][g]:.4f} {fmt_ci(us['regional_U_ci_95'][g])}"
+                    "C_s(g) Mean ± SD (171 pairs)": f"{us['regional_U'][g]:.4f} ± {us['regional_U_SD_pairs'][g]:.4f}",
+                    "C_s(g) Median [95% CI]": f"{us['regional_U_median'][g]:.4f} {fmt_ci(us['regional_U_ci_95'][g])}"
                 })
     df_t2b = pd.DataFrame(t2b_rows)
-    df_t2b.to_csv(TABLES_DIR / "Table_T2b_Regional_Universality.csv", index=False)
-    print(f" -> Table T2b saved: {TABLES_DIR / 'Table_T2b_Regional_Universality.csv'}")
+    df_t2b.to_csv(TABLES_DIR / "Table_T2b_Regional_Commonality.csv", index=False)
+    print(f" -> Table T2b saved: {TABLES_DIR / 'Table_T2b_Regional_Commonality.csv'}")
     
     # ------------------------------------------------------------------
     # TABLE T3: VARIANCE PARTITION (3,230 rows)
@@ -486,7 +486,12 @@ def export_all_tables():
     for name in ("Table_T4_Robustness", "Table_T4b_Electrode_Distance"):
         t4_csv = TABLES_DIR / f"{name}.csv"
         if t4_csv.exists():
+            # Phase 7 names the columns after universality (U_1, U_2, "Universal"); the paper calls it
+            # commonality (C_1, C_2, "Common"), so the headers are renamed here and the CSV rewritten to match
             df_t4 = pd.read_csv(t4_csv)
+            df_t4.columns = [c.replace("U_1", "C_1").replace("U_2", "C_2").replace("Universal", "Common")
+                             for c in df_t4.columns]
+            df_t4.to_csv(t4_csv, index=False)
             (TABLES_DIR / f"{name}.md").write_text(df_to_markdown(df_t4))
             print(f" -> {name} saved: {t4_csv} (.csv & .md)")
         else:
@@ -573,7 +578,7 @@ def export_all_tables():
                 directions.append(f"{who} as {other} (forward)")
         shared_classes = tw.get("shared_element_classes")
         if shared_classes is not None:
-            shared_str = ", ".join(f"{label} ({cls})" for label, cls in shared_classes.items()) or "None"
+            shared_str = ", ".join(f"{label} ({cls.replace('Universal', 'Common')})" for label, cls in shared_classes.items()) or "None"
         else:
             shared_str = ", ".join(tw["shared_elements"]) or "None"
             
