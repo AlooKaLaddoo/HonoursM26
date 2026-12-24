@@ -557,6 +557,23 @@ Because each infant contributes to $18$ subject pairs, the pairs are not indepen
 \label{subsec:robustness}
 The analyses were repeated under eight alternative choices, one at a time: (1) undefined comparisons set to $J = 0$ and $S = 0$; (2) averaging over all $K \times K$ epoch pairs instead of the matched pairs; (3) the first $K = 6$ epochs only; (4) exclusion of the twin pair ($N = 17$); (5) pattern-only comparison, with the values of each epoch divided by their sum (recording level only); (6) re-referencing to the common average, with all quantities rebuilt; (7) the debiased weighted phase-lag index (dwPLI), which discounts zero-lag coupling arising from volume conduction, in place of $|r|$ for the weighted correlations (F01, F19, F21, F23, F25), estimated across the $12$ epochs of each recording with MNE-Connectivity, which yields one network per recording (negative values set to $0$; frequencies below about $2$~Hz not estimated); and (8) fixed-density binarisation of the $13$ binary quantities, retaining the $m$ strongest edges of each network, with $m$ the median number of edges retained by the connectivity threshold across the $456$ networks of each type ($58.5$, $60.5$, $57$, $49$ and $50$ for the broadband, delta, theta, alpha and beta networks), rounded to the nearest even integer where the median fell halfway ($m = 58$, $60$, $57$, $49$ and $50$).}
 
+\ccom{\section*{What Figures~\ref{fig:forest} and~\ref{fig:heatmaps} mean for this study}
+
+\textit{Figure~\ref{fig:forest}: infants share a network, and are individual only within a night.}
+\begin{enumerate}
+    \item \textit{There is a common infant network.} Different infants were more alike than chance for all $26$ quantities at both ages (panel B). Group-level descriptions of infant EEG networks, such as a group-average network, are therefore meaningful.
+    \item \textit{Each infant is distinct within a recording.} An infant's network resembled its own other epochs more than other infants' epochs ($23$ of $26$ quantities at $3$ months, all $26$ at $6$ months; panel A). The measures are thus reliable enough to detect an individual; the lack of individuality across sessions is not simply measurement noise.
+    \item \textit{That individuality does not last three months.} Infants were barely more similar to their own earlier recording than to other infants ($I_{\mathrm{diff}} = 0.001-0.017$; panel C), identification accuracy was not significant after correction, and the one significant quantity (theta-band connectivity, F21) did not survive control for volume conduction. The infant-specific signature therefore reflects the recording, not a stable trait: between $3$ and $6$ months, an infant's EEG network cannot be used as a fingerprint, and individual differences measured at one visit should not be treated as lasting characteristics of the infant.
+\end{enumerate}
+
+\textit{Figure~\ref{fig:heatmaps}: what is common is a spatial pattern.}
+\begin{enumerate}
+    \item \textit{Similarity depends on the connection, not on the pair of infants.} The heatmaps show vertical stripes: the same edges are alike in almost every pair of infants (within-region edges, e.g. F--F $0.82$ at \texttt{ses-1}) and the same edges differ (long-range edges, e.g. F--O $0.43$). The common network is thus a fixed spatial layout, strongest for short-range connections within cortical regions.
+    \item \textit{Age difference and twinship do not organise similarity.} Rows are sorted by age difference, yet no gradient appears (Mantel tests, all $q > 0.9$), and the twin pair was not consistently more alike than unrelated infants.
+    \item \textit{Infants become more alike with age.} Panel B (\texttt{ses-2}) is brighter than panel A ($C_1 = 0.611$, $C_2 = 0.653$): between $3$ and $6$ months, infants converge on the common layout.
+\end{enumerate}
+
+\textit{Caveat.} Strong similarity between nearby electrodes is also what volume conduction produces, and commonality of the broadband connectivity fell from $0.611$ to $0.353$ when zero-lag coupling was discounted. Part of the common pattern, especially at short range, therefore reflects the shared physics of the infant head and scalp rather than shared brain organisation.}
 
 
 
