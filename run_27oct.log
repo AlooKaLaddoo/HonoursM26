@@ -1,0 +1,249 @@
+================================================================================
+STARTING FULL INFANT EEG LONGITUDINAL PIPELINE (N = 19)
+Start Phase: 1 | Permutations: 200000 | Workers: 16
+================================================================================
+======================================================================
+PHASE 1: FEATURE TENSOR EXTRACTION (STEP 1)
+Cohort: 19 infants | Sessions: 2 | Epochs: 12
+Correlation matrices source: /home/aloo/HonoursM26/legacyCode/correlation_matrices_segment_wise_absolute
+======================================================================
+
+[1/2] Extracting Broadband Network Features (f01 - f18)...
+Broadband subjects:   0%|          | 0/19 [00:00<?, ?it/s]Broadband subjects:   5%|▌         | 1/19 [00:01<00:19,  1.10s/it]Broadband subjects:  11%|█         | 2/19 [00:02<00:18,  1.09s/it]Broadband subjects:  16%|█▌        | 3/19 [00:03<00:17,  1.10s/it]Broadband subjects:  21%|██        | 4/19 [00:04<00:16,  1.10s/it]Broadband subjects:  26%|██▋       | 5/19 [00:05<00:15,  1.10s/it]Broadband subjects:  32%|███▏      | 6/19 [00:06<00:14,  1.10s/it]Broadband subjects:  37%|███▋      | 7/19 [00:07<00:13,  1.09s/it]Broadband subjects:  42%|████▏     | 8/19 [00:08<00:12,  1.10s/it]Broadband subjects:  47%|████▋     | 9/19 [00:09<00:11,  1.10s/it]Broadband subjects:  53%|█████▎    | 10/19 [00:10<00:09,  1.10s/it]Broadband subjects:  58%|█████▊    | 11/19 [00:12<00:09,  1.13s/it]Broadband subjects:  63%|██████▎   | 12/19 [00:13<00:07,  1.14s/it]Broadband subjects:  68%|██████▊   | 13/19 [00:14<00:06,  1.14s/it]Broadband subjects:  74%|███████▎  | 14/19 [00:15<00:05,  1.14s/it]Broadband subjects:  79%|███████▉  | 15/19 [00:16<00:04,  1.14s/it]Broadband subjects:  84%|████████▍ | 16/19 [00:17<00:03,  1.14s/it]Broadband subjects:  89%|████████▉ | 17/19 [00:19<00:02,  1.13s/it]Broadband subjects:  95%|█████████▍| 18/19 [00:20<00:01,  1.12s/it]Broadband subjects: 100%|██████████| 19/19 [00:21<00:00,  1.12s/it]Broadband subjects: 100%|██████████| 19/19 [00:21<00:00,  1.12s/it]
+
+[2/2] Extracting Frequency Band Specific Features (f19 - f26)...
+Frequency band subjects:   0%|          | 0/19 [00:00<?, ?it/s]Frequency band subjects:   5%|▌         | 1/19 [00:00<00:16,  1.10it/s]Frequency band subjects:  11%|█         | 2/19 [00:01<00:11,  1.52it/s]Frequency band subjects:  16%|█▌        | 3/19 [00:01<00:09,  1.66it/s]Frequency band subjects:  21%|██        | 4/19 [00:02<00:08,  1.74it/s]Frequency band subjects:  26%|██▋       | 5/19 [00:02<00:07,  1.79it/s]Frequency band subjects:  32%|███▏      | 6/19 [00:03<00:06,  1.89it/s]Frequency band subjects:  37%|███▋      | 7/19 [00:03<00:06,  1.93it/s]Frequency band subjects:  42%|████▏     | 8/19 [00:04<00:05,  1.95it/s]Frequency band subjects:  47%|████▋     | 9/19 [00:04<00:04,  2.01it/s]Frequency band subjects:  53%|█████▎    | 10/19 [00:05<00:04,  1.91it/s]Frequency band subjects:  58%|█████▊    | 11/19 [00:06<00:04,  1.92it/s]Frequency band subjects:  63%|██████▎   | 12/19 [00:06<00:03,  1.91it/s]Frequency band subjects:  68%|██████▊   | 13/19 [00:07<00:03,  1.97it/s]Frequency band subjects:  74%|███████▎  | 14/19 [00:07<00:02,  1.96it/s]Frequency band subjects:  79%|███████▉  | 15/19 [00:08<00:02,  1.94it/s]Frequency band subjects:  84%|████████▍ | 16/19 [00:08<00:01,  1.94it/s]Frequency band subjects:  89%|████████▉ | 17/19 [00:09<00:01,  1.95it/s]Frequency band subjects:  95%|█████████▍| 18/19 [00:09<00:00,  1.97it/s]Frequency band subjects: 100%|██████████| 19/19 [00:10<00:00,  1.93it/s]Frequency band subjects: 100%|██████████| 19/19 [00:10<00:00,  1.88it/s]
+
+[3/3] Validating and saving all 26 feature tensors to disk...
+======================================================================
+SUCCESS: All 26 tensors successfully extracted and verified in 31.4 seconds!
+Tensors saved in: /home/aloo/HonoursM26/processed_tensors
+Broadband GCC Threshold tau_c: mean = 0.542, range = [0.25, 0.9]
+Broadband GCC Edge Density m: median = 58, range = [27.0, 145.0]
+======================================================================
+================================================================================
+PHASE 2: UNIVERSALITY & DEVELOPMENTAL STABILITY ANALYSIS (STEP 2)
+Cohort: 19 infants | Pairs: 171 | Permutations: 200000 | Workers: 16
+================================================================================
+/home/aloo/HonoursM26/analysis_pipeline/02_compute_universality.py:205: RuntimeWarning: Mean of empty slice
+  pair_J = np.nanmean(j_elem, axis=1)
+[01/26] f01 (broadband_weighted_correla) | U_1: 0.6114 (p=0.0000, sig=152/171) | U_2: 0.6531 (p=0.0000, sig=155/171) | Delta U: +0.0418 (p=0.0022) | 775.3s
+[02/26] f02 (broadband_weighted_node_be) | U_1: 0.1934 (p=0.0000, sig=8/19) | U_2: 0.1953 (p=0.0000, sig=6/19) | Delta U: +0.0019 (p=0.8898) | 60.9s
+[03/26] f03 (broadband_weighted_edge_be) | U_1: 0.3062 (p=0.0000, sig=74/171) | U_2: 0.3569 (p=0.0000, sig=84/171) | Delta U: +0.0507 (p=0.0001) | 804.9s
+[04/26] f04 (broadband_weighted_node_st) | U_1: 0.7611 (p=0.0000, sig=18/19) | U_2: 0.7676 (p=0.0000, sig=17/19) | Delta U: +0.0065 (p=0.6320) | 60.1s
+[05/26] f05 (broadband_weighted_edge_st) | U_1: 0.4310 (p=0.0000, sig=155/171) | U_2: 0.4460 (p=0.0000, sig=140/171) | Delta U: +0.0150 (p=0.3746) | 777.8s
+[06/26] f06 (broadband_weighted_node_ei) | U_1: 0.7970 (p=0.0000, sig=19/19) | U_2: 0.8299 (p=0.0000, sig=17/19) | Delta U: +0.0330 (p=0.0002) | 58.8s
+[07/26] f07 (broadband_weighted_edge_ei) | U_1: 0.7083 (p=0.0000, sig=154/171) | U_2: 0.7408 (p=0.0000, sig=165/171) | Delta U: +0.0326 (p=0.0010) | 778.1s
+[08/26] f08 (broadband_weighted_node_cl) | U_1: 0.7884 (p=0.0000, sig=13/19) | U_2: 0.7895 (p=0.0000, sig=16/19) | Delta U: +0.0011 (p=0.9068) | 56.6s
+[09/26] f09 (broadband_weighted_edge_cl) | U_1: 0.8044 (p=0.0000, sig=116/171) | U_2: 0.8026 (p=0.0000, sig=135/171) | Delta U: -0.0017 (p=0.9664) | 776.5s
+[10/26] f10 (broadband_binary_adjacency) | U_1: 0.4671 (p=0.0000, sig=53/171) | U_2: 0.4912 (p=0.0000, sig=55/171) | Delta U: +0.0241 (p=0.0022) | 824.8s
+[11/26] f11 (broadband_binary_node_betw) | U_1: 0.2187 (p=0.0000, sig=11/19) | U_2: 0.2551 (p=0.0000, sig=11/19) | Delta U: +0.0364 (p=0.0428) | 60.6s
+[12/26] f12 (broadband_binary_edge_betw) | U_1: 0.1746 (p=0.0000, sig=58/171) | U_2: 0.1959 (p=0.0000, sig=58/171) | Delta U: +0.0213 (p=0.0246) | 825.0s
+[13/26] f13 (broadband_binary_node_degr) | U_1: 0.6191 (p=0.0000, sig=15/19) | U_2: 0.6204 (p=0.0000, sig=15/19) | Delta U: +0.0014 (p=0.8860) | 59.6s
+[14/26] f14 (broadband_binary_edge_stre) | U_1: 0.2817 (p=0.0000, sig=55/171) | U_2: 0.2851 (p=0.0000, sig=59/171) | Delta U: +0.0034 (p=0.7330) | 825.7s
+[15/26] f15 (broadband_binary_node_eige) | U_1: 0.5273 (p=0.0000, sig=11/19) | U_2: 0.5613 (p=0.0000, sig=13/19) | Delta U: +0.0340 (p=0.0768) | 58.3s
+[16/26] f16 (broadband_binary_edge_eige) | U_1: 0.2993 (p=0.0000, sig=56/171) | U_2: 0.3247 (p=0.0000, sig=60/171) | Delta U: +0.0254 (p=0.1020) | 825.6s
+[17/26] f17 (broadband_binary_node_clos) | U_1: 0.7443 (p=0.0000, sig=14/19) | U_2: 0.7511 (p=0.0000, sig=17/19) | Delta U: +0.0068 (p=0.5220) | 58.6s
+[18/26] f18 (broadband_binary_edge_clos) | U_1: 0.3014 (p=0.0000, sig=57/171) | U_2: 0.3177 (p=0.0000, sig=58/171) | Delta U: +0.0163 (p=0.1024) | 827.2s
+[19/26] f19 (delta_weighted_correlation) | U_1: 0.6084 (p=0.0000, sig=154/171) | U_2: 0.6477 (p=0.0000, sig=153/171) | Delta U: +0.0392 (p=0.0014) | 776.7s
+[20/26] f20 (delta_binary_adjacency    ) | U_1: 0.4581 (p=0.0000, sig=57/171) | U_2: 0.4748 (p=0.0000, sig=55/171) | Delta U: +0.0167 (p=0.0330) | 828.0s
+[21/26] f21 (theta_weighted_correlation) | U_1: 0.5911 (p=0.0000, sig=140/171) | U_2: 0.6298 (p=0.0000, sig=168/171) | Delta U: +0.0387 (p=0.0001) | 777.4s
+[22/26] f22 (theta_binary_adjacency    ) | U_1: 0.4363 (p=0.0000, sig=47/171) | U_2: 0.4611 (p=0.0000, sig=54/171) | Delta U: +0.0248 (p=0.0258) | 827.6s
+[23/26] f23 (alpha_weighted_correlation) | U_1: 0.6054 (p=0.0000, sig=169/171) | U_2: 0.5940 (p=0.0000, sig=158/171) | Delta U: -0.0114 (p=0.2456) | 776.8s
+[24/26] f24 (alpha_binary_adjacency    ) | U_1: 0.4834 (p=0.0000, sig=49/171) | U_2: 0.4645 (p=0.0000, sig=47/171) | Delta U: -0.0190 (p=0.2334) | 826.5s
+[25/26] f25 (beta_weighted_correlation ) | U_1: 0.6175 (p=0.0000, sig=106/171) | U_2: 0.5902 (p=0.0000, sig=135/171) | Delta U: -0.0273 (p=0.2808) | 778.2s
+/home/aloo/HonoursM26/analysis_pipeline/03_compute_within_session.py:111: RuntimeWarning: Mean of empty slice
+  O_others_elem[a, :] = np.nanmean(others_j_list, axis=0)
+/home/aloo/HonoursM26/analysis_pipeline/03_compute_within_session.py:151: RuntimeWarning: Mean of empty slice
+  "diff_within_elem": np.nanmean(diff_within_elem, axis=0).tolist(),
+[26/26] f26 (beta_binary_adjacency     ) | U_1: 0.4775 (p=0.0000, sig=48/171) | U_2: 0.5200 (p=0.0000, sig=44/171) | Delta U: +0.0425 (p=0.1284) | 826.7s
+================================================================================
+PHASE 2 COMPLETED SUCCESSFULLY in 14932.4 seconds (248.87 minutes)!
+Full results saved to: /home/aloo/HonoursM26/processed_tensors/universality_results.json
+Intermediate arrays saved: J_pair_{fid}_{ses}.npy and S_mat_{fid}_{ses}.npy
+================================================================================
+================================================================================
+PHASE 3: WITHIN-SESSION STABILITY & COMPARISON B (STEP 3)
+Cohort: 19 infants | Sessions: 2 | Split: 6 vs 6 epochs
+================================================================================
+[01/26] f01 (broadband_weighted_correla) | W_1: 0.6705 [O_1: 0.6098, diff: +0.0607, p=0.0001] | W_2: 0.7042 [diff: +0.0504]
+[02/26] f02 (broadband_weighted_node_be) | W_1: 0.2465 [O_1: 0.1929, diff: +0.0536, p=0.0001] | W_2: 0.2379 [diff: +0.0419]
+[03/26] f03 (broadband_weighted_edge_be) | W_1: 0.3433 [O_1: 0.3042, diff: +0.0391, p=0.0001] | W_2: 0.3965 [diff: +0.0380]
+[04/26] f04 (broadband_weighted_node_st) | W_1: 0.7982 [O_1: 0.7574, diff: +0.0408, p=0.0001] | W_2: 0.8078 [diff: +0.0390]
+[05/26] f05 (broadband_weighted_edge_st) | W_1: 0.4978 [O_1: 0.4290, diff: +0.0688, p=0.0001] | W_2: 0.5148 [diff: +0.0682]
+[06/26] f06 (broadband_weighted_node_ei) | W_1: 0.8379 [O_1: 0.7974, diff: +0.0405, p=0.0001] | W_2: 0.8611 [diff: +0.0327]
+[07/26] f07 (broadband_weighted_edge_ei) | W_1: 0.7620 [O_1: 0.7080, diff: +0.0540, p=0.0001] | W_2: 0.7834 [diff: +0.0437]
+[08/26] f08 (broadband_weighted_node_cl) | W_1: 0.8173 [O_1: 0.7848, diff: +0.0325, p=0.0001] | W_2: 0.8259 [diff: +0.0345]
+[09/26] f09 (broadband_weighted_edge_cl) | W_1: 0.8317 [O_1: 0.8008, diff: +0.0309, p=0.0001] | W_2: 0.8372 [diff: +0.0326]
+[10/26] f10 (broadband_binary_adjacency) | W_1: 0.5417 [O_1: 0.4689, diff: +0.0729, p=0.0001] | W_2: 0.5547 [diff: +0.0633]
+[11/26] f11 (broadband_binary_node_betw) | W_1: 0.2456 [O_1: 0.2223, diff: +0.0233, p=0.0065] | W_2: 0.2942 [diff: +0.0390]
+[12/26] f12 (broadband_binary_edge_betw) | W_1: 0.2047 [O_1: 0.1758, diff: +0.0290, p=0.0001] | W_2: 0.2287 [diff: +0.0326]
+[13/26] f13 (broadband_binary_node_degr) | W_1: 0.6492 [O_1: 0.6215, diff: +0.0277, p=0.0054] | W_2: 0.6539 [diff: +0.0339]
+[14/26] f14 (broadband_binary_edge_stre) | W_1: 0.3328 [O_1: 0.2824, diff: +0.0505, p=0.0001] | W_2: 0.3326 [diff: +0.0479]
+[15/26] f15 (broadband_binary_node_eige) | W_1: 0.5732 [O_1: 0.5331, diff: +0.0402, p=0.0303] | W_2: 0.6158 [diff: +0.0525]
+[16/26] f16 (broadband_binary_edge_eige) | W_1: 0.3531 [O_1: 0.3046, diff: +0.0485, p=0.0072] | W_2: 0.4001 [diff: +0.0724]
+[17/26] f17 (broadband_binary_node_clos) | W_1: 0.7549 [O_1: 0.7477, diff: +0.0071, p=0.1713] | W_2: 0.7767 [diff: +0.0232]
+[18/26] f18 (broadband_binary_edge_clos) | W_1: 0.3507 [O_1: 0.3062, diff: +0.0445, p=0.0009] | W_2: 0.3761 [diff: +0.0548]
+[19/26] f19 (delta_weighted_correlation) | W_1: 0.6577 [O_1: 0.6070, diff: +0.0507, p=0.0001] | W_2: 0.6916 [diff: +0.0436]
+[20/26] f20 (delta_binary_adjacency    ) | W_1: 0.5214 [O_1: 0.4606, diff: +0.0609, p=0.0001] | W_2: 0.5261 [diff: +0.0513]
+[21/26] f21 (theta_weighted_correlation) | W_1: 0.6476 [O_1: 0.5915, diff: +0.0562, p=0.0001] | W_2: 0.6636 [diff: +0.0348]
+[22/26] f22 (theta_binary_adjacency    ) | W_1: 0.5152 [O_1: 0.4379, diff: +0.0774, p=0.0001] | W_2: 0.5172 [diff: +0.0597]
+[23/26] f23 (alpha_weighted_correlation) | W_1: 0.6641 [O_1: 0.6045, diff: +0.0596, p=0.0001] | W_2: 0.6433 [diff: +0.0490]
+[24/26] f24 (alpha_binary_adjacency    ) | W_1: 0.5661 [O_1: 0.4808, diff: +0.0853, p=0.0001] | W_2: 0.5226 [diff: +0.0554]
+[25/26] f25 (beta_weighted_correlation ) | W_1: 0.7738 [O_1: 0.6161, diff: +0.1576, p=0.0001] | W_2: 0.7266 [diff: +0.1352]
+[26/26] f26 (beta_binary_adjacency     ) | W_1: 0.6141 [O_1: 0.4782, diff: +0.1358, p=0.0001] | W_2: 0.6256 [diff: +0.1055]
+================================================================================
+Within-session stability results saved to: /home/aloo/HonoursM26/processed_tensors/within_session_results.json
+================================================================================
+================================================================================
+PHASE 4: LONGITUDINAL IDENTIFIABILITY & FINGERPRINTING (STEP 4)
+Cohort: 19 infants | Cross-Session Matrix: 19x19 | Permutations: 200000
+================================================================================
+[01/26] f01 (broadband_weighted_correla) | I_self: 0.6360 | I_others: 0.6277 | I_diff: +0.83% (p=0.0283) | Acc: 15.8% (Fwd:21.1%, Bwd:10.5%) | Sig Elements: 0/171
+[02/26] f02 (broadband_weighted_node_be) | I_self: 0.2008 | I_others: 0.1924 | I_diff: +0.84% (p=0.0744) | Acc: 7.9% (Fwd:10.5%, Bwd:5.3%) | Sig Elements: 0/19
+[03/26] f03 (broadband_weighted_edge_be) | I_self: 0.3315 | I_others: 0.3274 | I_diff: +0.41% (p=0.1673) | Acc: 7.9% (Fwd:5.3%, Bwd:10.5%) | Sig Elements: 0/171
+[04/26] f04 (broadband_weighted_node_st) | I_self: 0.7670 | I_others: 0.7596 | I_diff: +0.74% (p=0.1236) | Acc: 7.9% (Fwd:5.3%, Bwd:10.5%) | Sig Elements: 0/19
+[05/26] f05 (broadband_weighted_edge_st) | I_self: 0.4448 | I_others: 0.4319 | I_diff: +1.29% (p=0.0180) | Acc: 13.2% (Fwd:10.5%, Bwd:15.8%) | Sig Elements: 0/171
+[06/26] f06 (broadband_weighted_node_ei) | I_self: 0.8199 | I_others: 0.8100 | I_diff: +0.99% (p=0.0197) | Acc: 10.5% (Fwd:10.5%, Bwd:10.5%) | Sig Elements: 0/19
+[07/26] f07 (broadband_weighted_edge_ei) | I_self: 0.7301 | I_others: 0.7192 | I_diff: +1.09% (p=0.0141) | Acc: 13.2% (Fwd:15.8%, Bwd:10.5%) | Sig Elements: 0/171
+[08/26] f08 (broadband_weighted_node_cl) | I_self: 0.7895 | I_others: 0.7842 | I_diff: +0.52% (p=0.2135) | Acc: 7.9% (Fwd:5.3%, Bwd:10.5%) | Sig Elements: 0/19
+[09/26] f09 (broadband_weighted_edge_cl) | I_self: 0.8037 | I_others: 0.7985 | I_diff: +0.52% (p=0.2325) | Acc: 5.3% (Fwd:5.3%, Bwd:5.3%) | Sig Elements: 0/171
+[10/26] f10 (broadband_binary_adjacency) | I_self: 0.4846 | I_others: 0.4780 | I_diff: +0.66% (p=0.1309) | Acc: 7.9% (Fwd:10.5%, Bwd:5.3%) | Sig Elements: 0/171
+[11/26] f11 (broadband_binary_node_betw) | I_self: 0.2373 | I_others: 0.2350 | I_diff: +0.23% (p=0.3468) | Acc: 2.6% (Fwd:0.0%, Bwd:5.3%) | Sig Elements: 0/19
+[12/26] f12 (broadband_binary_edge_betw) | I_self: 0.1856 | I_others: 0.1837 | I_diff: +0.19% (p=0.2964) | Acc: 5.3% (Fwd:5.3%, Bwd:5.3%) | Sig Elements: 2/171
+[13/26] f13 (broadband_binary_node_degr) | I_self: 0.6280 | I_others: 0.6202 | I_diff: +0.78% (p=0.1078) | Acc: 7.9% (Fwd:5.3%, Bwd:10.5%) | Sig Elements: 0/19
+[14/26] f14 (broadband_binary_edge_stre) | I_self: 0.2904 | I_others: 0.2823 | I_diff: +0.80% (p=0.0813) | Acc: 0.0% (Fwd:0.0%, Bwd:0.0%) | Sig Elements: 0/171
+[15/26] f15 (broadband_binary_node_eige) | I_self: 0.5559 | I_others: 0.5466 | I_diff: +0.93% (p=0.2146) | Acc: 2.6% (Fwd:0.0%, Bwd:5.3%) | Sig Elements: 0/19
+[16/26] f16 (broadband_binary_edge_eige) | I_self: 0.3181 | I_others: 0.3135 | I_diff: +0.46% (p=0.3221) | Acc: 2.6% (Fwd:0.0%, Bwd:5.3%) | Sig Elements: 0/171
+[17/26] f17 (broadband_binary_node_clos) | I_self: 0.7488 | I_others: 0.7500 | I_diff: -0.12% (p=0.5819) | Acc: 0.0% (Fwd:0.0%, Bwd:0.0%) | Sig Elements: 0/19
+[18/26] f18 (broadband_binary_edge_clos) | I_self: 0.3174 | I_others: 0.3115 | I_diff: +0.59% (p=0.2268) | Acc: 5.3% (Fwd:5.3%, Bwd:5.3%) | Sig Elements: 0/171
+[19/26] f19 (delta_weighted_correlation) | I_self: 0.6311 | I_others: 0.6236 | I_diff: +0.75% (p=0.0319) | Acc: 15.8% (Fwd:15.8%, Bwd:15.8%) | Sig Elements: 0/171
+[20/26] f20 (delta_binary_adjacency    ) | I_self: 0.4724 | I_others: 0.4648 | I_diff: +0.76% (p=0.0908) | Acc: 5.3% (Fwd:10.5%, Bwd:0.0%) | Sig Elements: 2/171
+[21/26] f21 (theta_weighted_correlation) | I_self: 0.6154 | I_others: 0.6045 | I_diff: +1.09% (p=0.0013) | Acc: 13.2% (Fwd:5.3%, Bwd:21.1%) | Sig Elements: 0/171
+[22/26] f22 (theta_binary_adjacency    ) | I_self: 0.4540 | I_others: 0.4407 | I_diff: +1.33% (p=0.0121) | Acc: 10.5% (Fwd:10.5%, Bwd:10.5%) | Sig Elements: 0/171
+[23/26] f23 (alpha_weighted_correlation) | I_self: 0.6032 | I_others: 0.5957 | I_diff: +0.75% (p=0.0495) | Acc: 2.6% (Fwd:5.3%, Bwd:0.0%) | Sig Elements: 0/171
+[24/26] f24 (alpha_binary_adjacency    ) | I_self: 0.4709 | I_others: 0.4669 | I_diff: +0.40% (p=0.1949) | Acc: 2.6% (Fwd:0.0%, Bwd:5.3%) | Sig Elements: 0/171
+[25/26] f25 (beta_weighted_correlation ) | I_self: 0.6078 | I_others: 0.5910 | I_diff: +1.68% (p=0.1735) | Acc: 5.3% (Fwd:5.3%, Bwd:5.3%) | Sig Elements: 0/171
+[26/26] f26 (beta_binary_adjacency     ) | I_self: 0.4904 | I_others: 0.4872 | I_diff: +0.31% (p=0.3532) | Acc: 10.5% (Fwd:15.8%, Bwd:5.3%) | Sig Elements: 0/171
+================================================================================
+Identifiability results saved to: /home/aloo/HonoursM26/processed_tensors/identifiability_results.json
+================================================================================
+================================================================================
+PHASE 5: TAXONOMY (5a) & STATE-TRAIT VARIANCE DECOMPOSITION (5b)
+Cohort: 19 infants | Observations per element: 456 (19x2x12)
+================================================================================
+[01/26] f01 (broadband_weighted_correl) | Taxonomy: Univ=142 Indiv=0  Both=0  Neither=29  | Var: Trait= 6.1%, Session=26.5%, State=67.4%
+[02/26] f02 (broadband_weighted_node_b) | Taxonomy: Univ=6   Indiv=0  Both=0  Neither=13  | Var: Trait= 3.2%, Session=12.7%, State=84.1%
+[03/26] f03 (broadband_weighted_edge_b) | Taxonomy: Univ=70  Indiv=0  Both=0  Neither=101 | Var: Trait= 5.6%, Session= 8.9%, State=85.4%
+[04/26] f04 (broadband_weighted_node_s) | Taxonomy: Univ=16  Indiv=0  Both=0  Neither=3   | Var: Trait= 7.8%, Session=24.7%, State=67.5%
+[05/26] f05 (broadband_weighted_edge_s) | Taxonomy: Univ=131 Indiv=0  Both=0  Neither=40  | Var: Trait= 5.8%, Session=22.3%, State=71.9%
+[06/26] f06 (broadband_weighted_node_e) | Taxonomy: Univ=17  Indiv=0  Both=0  Neither=2   | Var: Trait=13.4%, Session=24.2%, State=62.4%
+[07/26] f07 (broadband_weighted_edge_e) | Taxonomy: Univ=149 Indiv=0  Both=0  Neither=22  | Var: Trait= 7.6%, Session=25.5%, State=66.8%
+[08/26] f08 (broadband_weighted_node_c) | Taxonomy: Univ=11  Indiv=0  Both=0  Neither=8   | Var: Trait= 4.4%, Session=26.7%, State=68.9%
+[09/26] f09 (broadband_weighted_edge_c) | Taxonomy: Univ=106 Indiv=0  Both=0  Neither=65  | Var: Trait= 4.3%, Session=28.4%, State=67.3%
+[10/26] f10 (broadband_binary_adjacenc) | Taxonomy: Univ=51  Indiv=0  Both=0  Neither=120 | Var: Skipped (Binary Adjacency)
+[11/26] f11 (broadband_binary_node_bet) | Taxonomy: Univ=11  Indiv=0  Both=0  Neither=8   | Var: Trait= 2.2%, Session=12.1%, State=85.7%
+[12/26] f12 (broadband_binary_edge_bet) | Taxonomy: Univ=51  Indiv=0  Both=2  Neither=118 | Var: Trait= 3.7%, Session= 9.7%, State=86.6%
+[13/26] f13 (broadband_binary_node_deg) | Taxonomy: Univ=12  Indiv=0  Both=0  Neither=7   | Var: Trait= 6.0%, Session=13.9%, State=80.0%
+[14/26] f14 (broadband_binary_edge_str) | Taxonomy: Univ=53  Indiv=0  Both=0  Neither=118 | Var: Trait= 3.9%, Session=12.9%, State=83.2%
+[15/26] f15 (broadband_binary_node_eig) | Taxonomy: Univ=10  Indiv=0  Both=0  Neither=9   | Var: Trait= 6.1%, Session=16.0%, State=77.9%
+[16/26] f16 (broadband_binary_edge_eig) | Taxonomy: Univ=53  Indiv=0  Both=0  Neither=118 | Var: Trait= 4.2%, Session=13.3%, State=82.5%
+[17/26] f17 (broadband_binary_node_clo) | Taxonomy: Univ=12  Indiv=0  Both=0  Neither=7   | Var: Trait= 3.8%, Session=11.4%, State=84.8%
+[18/26] f18 (broadband_binary_edge_clo) | Taxonomy: Univ=53  Indiv=0  Both=0  Neither=118 | Var: Trait= 3.9%, Session= 9.8%, State=86.3%
+[19/26] f19 (delta_weighted_correlatio) | Taxonomy: Univ=142 Indiv=0  Both=0  Neither=29  | Var: Trait= 6.0%, Session=25.1%, State=68.9%
+[20/26] f20 (delta_binary_adjacency   ) | Taxonomy: Univ=50  Indiv=1  Both=1  Neither=119 | Var: Skipped (Binary Adjacency)
+[21/26] f21 (theta_weighted_correlatio) | Taxonomy: Univ=138 Indiv=0  Both=0  Neither=33  | Var: Trait= 6.8%, Session=21.4%, State=71.8%
+[22/26] f22 (theta_binary_adjacency   ) | Taxonomy: Univ=42  Indiv=0  Both=0  Neither=129 | Var: Skipped (Binary Adjacency)
+[23/26] f23 (alpha_weighted_correlatio) | Taxonomy: Univ=156 Indiv=0  Both=0  Neither=15  | Var: Trait= 5.1%, Session=26.9%, State=68.0%
+[24/26] f24 (alpha_binary_adjacency   ) | Taxonomy: Univ=43  Indiv=0  Both=0  Neither=128 | Var: Skipped (Binary Adjacency)
+[25/26] f25 (beta_weighted_correlation) | Taxonomy: Univ=100 Indiv=0  Both=0  Neither=71  | Var: Trait= 7.0%, Session=60.4%, State=32.5%
+[26/26] f26 (beta_binary_adjacency    ) | Taxonomy: Univ=41  Indiv=0  Both=0  Neither=130 | Var: Skipped (Binary Adjacency)
+================================================================================
+Taxonomy and Variance results successfully computed and saved!
+Taxonomy: /home/aloo/HonoursM26/processed_tensors/taxonomy_results.json
+Variance: /home/aloo/HonoursM26/processed_tensors/variance_results.json
+================================================================================
+================================================================================
+PHASE 6: DEVELOPMENTAL ANALYSES & TWIN/SIBLING AUDIT (STEP 6)
+================================================================================
+[01/26] f01 (broadband_weighted_correl) | Mantel s1: rho=+0.094 (p=0.5851), s2: rho=-0.023 (p=0.8833) | Twin Rank: s1=12.9%, s2=26.3% | Shared P95: 2 /171
+[02/26] f02 (broadband_weighted_node_b) | Mantel s1: rho=+0.014 (p=0.9305), s2: rho=-0.046 (p=0.7353) | Twin Rank: s1=91.8%, s2=66.1% | Shared P95: 0 /19
+[03/26] f03 (broadband_weighted_edge_b) | Mantel s1: rho=+0.225 (p=0.1822), s2: rho=+0.092 (p=0.5345) | Twin Rank: s1=22.8%, s2=24.0% | Shared P95: 0 /171
+[04/26] f04 (broadband_weighted_node_s) | Mantel s1: rho=-0.031 (p=0.8287), s2: rho=-0.018 (p=0.8917) | Twin Rank: s1=64.3%, s2=46.2% | Shared P95: 0 /19
+[05/26] f05 (broadband_weighted_edge_s) | Mantel s1: rho=+0.004 (p=0.9793), s2: rho=+0.048 (p=0.7444) | Twin Rank: s1=38.6%, s2=22.2% | Shared P95: 2 /171
+[06/26] f06 (broadband_weighted_node_e) | Mantel s1: rho=+0.215 (p=0.1607), s2: rho=+0.234 (p=0.0771) | Twin Rank: s1= 2.9%, s2= 3.5% | Shared P95: 0 /19
+[07/26] f07 (broadband_weighted_edge_e) | Mantel s1: rho=+0.177 (p=0.2632), s2: rho=+0.207 (p=0.1287) | Twin Rank: s1= 2.9%, s2= 5.3% | Shared P95: 0 /171
+[08/26] f08 (broadband_weighted_node_c) | Mantel s1: rho=-0.085 (p=0.5920), s2: rho=-0.051 (p=0.7239) | Twin Rank: s1=91.2%, s2=69.6% | Shared P95: 0 /19
+[09/26] f09 (broadband_weighted_edge_c) | Mantel s1: rho=-0.085 (p=0.5917), s2: rho=-0.060 (p=0.6720) | Twin Rank: s1=94.2%, s2=67.3% | Shared P95: 0 /171
+[10/26] f10 (broadband_binary_adjacenc) | Mantel s1: rho=+0.093 (p=0.5364), s2: rho=-0.051 (p=0.7369) | Twin Rank: s1= 8.2%, s2=25.7% | Shared P95: 1 /171
+[11/26] f11 (broadband_binary_node_bet) | Mantel s1: rho=+0.137 (p=0.3857), s2: rho=-0.016 (p=0.9141) | Twin Rank: s1=18.1%, s2=43.3% | Shared P95: 0 /19
+[12/26] f12 (broadband_binary_edge_bet) | Mantel s1: rho=+0.138 (p=0.4136), s2: rho=-0.023 (p=0.8837) | Twin Rank: s1= 9.4%, s2=39.2% | Shared P95: 0 /171
+[13/26] f13 (broadband_binary_node_deg) | Mantel s1: rho=+0.069 (p=0.6269), s2: rho=-0.043 (p=0.7570) | Twin Rank: s1=38.0%, s2=28.1% | Shared P95: 0 /19
+[14/26] f14 (broadband_binary_edge_str) | Mantel s1: rho=+0.008 (p=0.9600), s2: rho=-0.015 (p=0.9238) | Twin Rank: s1=18.1%, s2= 4.7% | Shared P95: 0 /171
+[15/26] f15 (broadband_binary_node_eig) | Mantel s1: rho=+0.034 (p=0.8446), s2: rho=+0.208 (p=0.1697) | Twin Rank: s1= 3.5%, s2=25.7% | Shared P95: 0 /19
+[16/26] f16 (broadband_binary_edge_eig) | Mantel s1: rho=+0.017 (p=0.9173), s2: rho=+0.167 (p=0.2620) | Twin Rank: s1= 1.8%, s2=32.7% | Shared P95: 0 /171
+[17/26] f17 (broadband_binary_node_clo) | Mantel s1: rho=-0.043 (p=0.7861), s2: rho=-0.128 (p=0.3559) | Twin Rank: s1=49.7%, s2=25.7% | Shared P95: 0 /19
+[18/26] f18 (broadband_binary_edge_clo) | Mantel s1: rho=+0.047 (p=0.7322), s2: rho=-0.078 (p=0.5752) | Twin Rank: s1=33.9%, s2=43.9% | Shared P95: 1 /171
+[19/26] f19 (delta_weighted_correlatio) | Mantel s1: rho=+0.059 (p=0.7373), s2: rho=-0.022 (p=0.8910) | Twin Rank: s1= 7.6%, s2=43.3% | Shared P95: 0 /171
+[20/26] f20 (delta_binary_adjacency   ) | Mantel s1: rho=+0.026 (p=0.8644), s2: rho=-0.088 (p=0.5668) | Twin Rank: s1= 6.4%, s2=78.9% | Shared P95: 0 /171
+[21/26] f21 (theta_weighted_correlatio) | Mantel s1: rho=+0.076 (p=0.6156), s2: rho=-0.039 (p=0.7887) | Twin Rank: s1=46.8%, s2=39.8% | Shared P95: 1 /171
+[22/26] f22 (theta_binary_adjacency   ) | Mantel s1: rho=+0.049 (p=0.7344), s2: rho=-0.080 (p=0.5382) | Twin Rank: s1=54.4%, s2=80.1% | Shared P95: 0 /171
+[23/26] f23 (alpha_weighted_correlatio) | Mantel s1: rho=+0.067 (p=0.7064), s2: rho=-0.121 (p=0.4110) | Twin Rank: s1=69.6%, s2=81.9% | Shared P95: 3 /171
+[24/26] f24 (alpha_binary_adjacency   ) | Mantel s1: rho=+0.075 (p=0.6850), s2: rho=-0.100 (p=0.5191) | Twin Rank: s1=66.7%, s2=97.7% | Shared P95: 0 /171
+[25/26] f25 (beta_weighted_correlation) | Mantel s1: rho=+0.128 (p=0.3477), s2: rho=-0.063 (p=0.6169) | Twin Rank: s1=18.1%, s2=97.1% | Shared P95: 1 /171
+[26/26] f26 (beta_binary_adjacency    ) | Mantel s1: rho=+0.016 (p=0.9182), s2: rho=-0.042 (p=0.7994) | Twin Rank: s1=22.8%, s2=17.5% | Shared P95: 0 /171
+================================================================================
+Developmental & Twin/Sibling results successfully computed!
+Developmental: /home/aloo/HonoursM26/processed_tensors/developmental_results.json
+Twin (Table T6): /home/aloo/HonoursM26/processed_tensors/twin_results.json
+================================================================================
+================================================================================
+PHASE 7: ROBUSTNESS & SENSITIVITY CHECKS (STEP 8 - TABLE T4)
+Cohort: 19 infants | 9 Methodological Variations
+================================================================================
+[1/9] Evaluating Check 1: 0/0 Replacement Rule (0/0 = 0)...
+[2/9] Evaluating Check 2: Combinatorial Epoch Pairing (144 pairs)...
+[3/9] Evaluating Check 3: Truncated Epoch Count (K = 6)...
+[4/9] Evaluating Check 4: Twin Exclusion (N = 17)...
+[5/9] Evaluating Check 5: Pattern-Only Normalization (L1 norm)...
+[6/9] Evaluating Check 6: Reference Montage (Average Reference)...
+[7/9] Evaluating Check 7: Volume Conduction Control (dwPLI)...
+[8/9] Evaluating Check 8: Fixed-Density Binarization (Top-58 Edges)...
+[9/9] Evaluating Check 9: Physical Distance Regression...
+================================================================================
+Table T4 successfully generated (88 check conditions evaluated)!
+CSV saved to: /home/aloo/HonoursM26/tables/Table_T4_Robustness.csv
+JSON saved to: /home/aloo/HonoursM26/processed_tensors/robustness_results.json
+================================================================================
+================================================================================
+PHASE 8: COMPILING & EXPORTING TABLES T1 THROUGH T6
+================================================================================
+ -> Table T1 saved: /home/aloo/HonoursM26/tables/Table_T1_Global_Summary.csv (.csv & .md)
+ -> Table T2 saved: /home/aloo/HonoursM26/tables/Table_T2_Element_Results.csv (3,230 element evaluations)
+ -> Table T3 saved: /home/aloo/HonoursM26/tables/Table_T3_Variance_Partition.csv
+ -> Table T4 saved: /home/aloo/HonoursM26/tables/Table_T4_Robustness.csv (.csv & .md)
+ -> Table T5 saved: /home/aloo/HonoursM26/tables/Table_T5_Bookkeeping.csv (.csv & .md)
+ -> Table T6 saved: /home/aloo/HonoursM26/tables/Table_T6_Sibling_Analysis.csv (.csv & .md)
+================================================================================
+ALL TABLES T1 THROUGH T6 SUCCESSFULLY EXPORTED TO tables/ DIRECTORY!
+================================================================================
+================================================================================
+PHASE 9: COMPILING & GENERATING PUBLICATION FIGURES (1 THROUGH 7)
+================================================================================
+[1/7] Generating Figure 1: Identifiability Matrices M...
+[2/7] Generating Figure 2: Forest Plot of Centrality Comparisons...
+[3/7] Generating Figure 3: Universality-Individuality 2D Taxonomy Planes...
+[4/7] Generating Figure 4: Scalp Topographical Maps & Hubs...
+[5/7] Generating Figure 5: Developmental Shifts & Interval Decay...
+[6/7] Generating Figure 6: Variance Partition Stacked Bars...
+[7/7] Generating Figure 7: Ordered Element Heatmaps & Twin Sibling Audit...
+================================================================================
+ALL PUBLICATION FIGURES (1 THROUGH 7) SUCCESSFULLY GENERATED!
+Output files stored in: /home/aloo/HonoursM26/figures
+================================================================================
+================================================================================
+PIPELINE FULLY COMPLETE IN 266.67 MINUTES (16000.4 SECONDS)!
+All tables saved in: tables/
+All figures saved in: figures/
+All processed tensors saved in: processed_tensors/
+================================================================================

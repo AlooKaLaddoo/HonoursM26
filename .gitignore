@@ -25,7 +25,6 @@ dist/
 # Scratch & temporary extraction files
 further_analysis_extracted.txt
 *.tmp
-*.log
 *.bak
 *.swp
 *~
